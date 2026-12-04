@@ -29,7 +29,7 @@ const { fileURLToPath } = await import('node:url');
 const { loadContract, DEFAULT_ENGINE } = await import('./lib/contract.mjs');
 const { validateSource } = await import('./lib/validate.mjs');
 const { formatText, formatWarnings, jsonReport } = await import('./lib/report.mjs');
-const { inject, countPlaceholders, engineFormat } = await import('./lib/inject.mjs');
+const { inject, countPlaceholders, engineFormats } = await import('./lib/inject.mjs');
 
 // Arguments.
 let file = null;
@@ -78,9 +78,9 @@ const slots = countPlaceholders(engine);
 if (slots !== 1) {
   bail(1, 'E_ENGINE_TEMPLATE', `Engine template must contain the script placeholder exactly once (found ${slots}).`, file);
 }
-const format = engineFormat(engine);
-if (format !== String(script.tcia)) {
-  bail(1, 'E_ENGINE_FORMAT', `Engine supports format ${format === null ? 'unknown' : format}; the script is format ${script.tcia}.`, file);
+const formats = engineFormats(engine);
+if (!formats.includes(String(script.tcia))) {
+  bail(1, 'E_ENGINE_FORMAT', `Engine supports formats ${formats.length === 0 ? 'unknown' : formats.join(', ')}; the script is format ${script.tcia}.`, file);
 }
 
 // 4. Inject.

@@ -1,0 +1,109 @@
+{
+  "tcia": 2,
+  "meta": {
+    "title": "Camera shots",
+    "slug": "camera-shots",
+    "lang": "en",
+    "light": "day",
+    "tone": "comedy"
+  },
+  "characters": [
+    { "id": "nela", "name": "Nela", "kind": "girl", "temperament": "energetic" },
+    { "id": "brumo", "name": "Brumo", "kind": "man", "temperament": "grumpy", "look": { "height": "tall" } },
+    { "id": "toffo", "name": "Toffo", "kind": "dog", "temperament": "clumsy" }
+  ],
+  "sets": [
+    { "id": "yard", "base": "park" },
+    { "id": "home", "base": "room" }
+  ],
+  "scenes": [
+    {
+      "id": "asks",
+      "set": "yard",
+      "cast": [
+        { "who": "nela", "at": "left", "facing": "right" },
+        { "who": "brumo", "at": "center_left", "facing": "left" },
+        { "who": "toffo", "at": "right", "facing": "left" }
+      ],
+      "beats": [
+        { "actor": "nela", "action": "talk", "target": "brumo", "say": "Is that a cake on your hat?" },
+        { "actor": "brumo", "emotion": "surprised", "intensity": 3, "shot": "close" },
+        { "actor": "nela", "action": "talk", "target": "brumo", "say": "Hold still, I am coming!", "shot": "wide" },
+        { "actor": "toffo", "action": "talk", "target": "nela", "say": "Woof woof!", "shot": "medium" },
+        { "actor": "nela", "action": "hug", "target": "brumo", "emotion": "happy", "shot": "close" }
+      ]
+    },
+    {
+      "id": "auto",
+      "set": "home",
+      "cast": [
+        { "who": "nela", "at": "far_left", "facing": "right" },
+        { "who": "brumo", "at": "center_right", "facing": "left" }
+      ],
+      "beats": [
+        { "actor": "nela", "action": "walk", "to": "center" },
+        { "actor": "brumo", "emotion": "happy", "intensity": 3 },
+        { "actor": "nela", "action": "think", "say": "He likes my socks." },
+        { "actor": "brumo", "action": "wave" }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "after": "asks",
+      "options": [
+        { "id": "stay", "label": "Stay inside", "rejoin": "auto" },
+        { "id": "go", "label": "Go out", "rejoin": "auto" }
+      ]
+    },
+    {
+      "id": "d2",
+      "after": "auto",
+      "options": [
+        { "id": "nap", "label": "Take a nap", "rejoin": "@endings" },
+        { "id": "play", "label": "Play ball", "rejoin": "@endings" }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_nap",
+      "title": "Nap",
+      "when": { "choice": "d2", "is": "nap" },
+      "scenes": [
+        {
+          "id": "nap",
+          "set": "home",
+          "cast": [ { "who": "toffo", "at": "center" } ],
+          "beats": [ { "actor": "toffo", "emotion": "happy", "intensity": 3, "shot": "close" } ]
+        }
+      ]
+    },
+    {
+      "id": "end_play",
+      "title": "Play",
+      "when": { "choice": "d1", "is": "go" },
+      "scenes": [
+        {
+          "id": "play",
+          "set": "yard",
+          "cast": [ { "who": "nela", "at": "center" }, { "who": "toffo", "at": "center_right", "facing": "left" } ],
+          "beats": [ { "actor": "nela", "action": "talk", "target": "toffo", "say": "Fetch!" }, { "actor": "toffo", "action": "run", "to": "far_left" } ]
+        }
+      ]
+    },
+    {
+      "id": "end_home",
+      "title": "Home",
+      "scenes": [
+        {
+          "id": "home_end",
+          "set": "home",
+          "cast": [ { "who": "brumo", "at": "center" } ],
+          "beats": [ { "actor": "brumo", "action": "sit" } ]
+        }
+      ]
+    }
+  ]
+}

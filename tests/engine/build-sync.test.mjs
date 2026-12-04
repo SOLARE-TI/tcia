@@ -27,13 +27,13 @@ test('A40: one placeholder, the D12 metas and CSP, nothing from the network, <= 
   for (const meta of [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<meta name="tcia-format" content="1">',
-    '<meta name="tcia-engine" content="0.1.0">',
+    '<meta name="tcia-format" content="1 2">',
+    '<meta name="tcia-engine" content="0.2.0">',
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">'
   ]) assert.ok(head.includes(meta), meta);
   for (const bad of ['https://', 'src=', 'href=', '@import', 'url(']) assert.equal(h.includes(bad), false, bad);
   assert.equal(h.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '').includes('http://'), false, 'http:// outside the SVG namespace');
-  assert.ok(Buffer.byteLength(h) <= 350 * 1024, Buffer.byteLength(h) + ' bytes');
+  assert.ok(Buffer.byteLength(h) <= 420 * 1024, Buffer.byteLength(h) + ' bytes');
   const js = /<script>([\s\S]*)<\/script>\s*<\/body>/.exec(h)[1];
   assert.equal(js.includes('<!--'), false);
 });

@@ -16,19 +16,23 @@ const ACTION_VARIANTS = {
 };
 
 const EMOTION_LEVELS = {
-  happy: [['smile', []], ['grin', ['bounce']], ['grin', ['bounce', 'sparkles']]],
+  happy: [['smile', []], ['grin', []], ['grin', ['bounce', 'sparkles']]],
   sad: [['sad', ['droop']], ['sad', ['droop', 'tears']], ['sob', ['droop', 'tear_streams']]],
-  angry: [['annoyed', []], ['furious', ['red_face', 'shake']], ['furious', ['red_face', 'shake', 'steam']]],
-  surprised: [['wide', []], ['shocked', ['jump_back', 'jaw_drop']], ['shocked', ['jump_back', 'jaw_drop', 'eyes_pop']]],
-  scared: [['worried', ['sweat_drops']], ['worried', ['sweat_drops', 'tremble']], ['terrified', ['tremble', 'sweat_drops', 'pale_face', 'hair_stand']]],
-  neutral: [['neutral', []], ['neutral', []], ['neutral', []]]
+  angry: [['annoyed', []], ['furious', []], ['furious', ['red_face', 'shake', 'steam']]],
+  surprised: [['wide', []], ['shocked', ['jump_back']], ['shocked', ['jump_back', 'jaw_drop', 'eyes_pop']]],
+  scared: [['worried', []], ['worried', ['sweat_drops', 'tremble']], ['terrified', ['tremble', 'sweat_drops', 'pale_face', 'hair_stand']]],
+  neutral: [['neutral', []], ['neutral', []], ['neutral', []]],
+  determined: [['focused', []], ['focused', []], ['fierce', []]],
+  tender: [['soft', []], ['soft', ['blush']], ['adoring', ['blush']]],
+  embarrassed: [['sheepish', ['blush']], ['sheepish', ['blush', 'sweat_drops']], ['mortified', ['blush', 'sweat_drops']]]
 };
 
 // which emotion level shows each effect (used to draw an effect in context)
 const EFFECT_SOURCE = {
-  bounce: ['happy', 2], sparkles: ['happy', 3], droop: ['sad', 1], tears: ['sad', 2], tear_streams: ['sad', 3],
-  red_face: ['angry', 2], shake: ['angry', 2], steam: ['angry', 3], jump_back: ['surprised', 2], jaw_drop: ['surprised', 2],
-  eyes_pop: ['surprised', 3], sweat_drops: ['scared', 1], tremble: ['scared', 2], pale_face: ['scared', 3], hair_stand: ['scared', 3]
+  bounce: ['happy', 3], sparkles: ['happy', 3], droop: ['sad', 1], tears: ['sad', 2], tear_streams: ['sad', 3],
+  red_face: ['angry', 3], shake: ['angry', 3], steam: ['angry', 3], jump_back: ['surprised', 2], jaw_drop: ['surprised', 3],
+  eyes_pop: ['surprised', 3], sweat_drops: ['scared', 2], tremble: ['scared', 2], pale_face: ['scared', 3], hair_stand: ['scared', 3],
+  blush: ['tender', 2]
 };
 
 const KIND_IDS = ['man', 'woman', 'boy', 'girl', 'old_man', 'old_woman', 'dog', 'cat', 'bird'];

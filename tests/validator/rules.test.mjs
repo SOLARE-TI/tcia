@@ -1,6 +1,7 @@
 // Every error code of D10.3 has a bad fixture that produces it at the path
 // of its .expect.json (A18), plus the count, path, balloon and rejoin
-// criteria (A21-A24) and the warnings.
+// criteria (A21-A24) and the warnings. The 0.2 spec adds E_SHOT and the new
+// E_FORMAT and E_REACTION messages (D1, D11; A82, A83).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,8 +14,8 @@ import { catalog, schema, example, readJson } from './helpers.mjs';
 const BAD = fileURLToPath(new URL('./fixtures/bad/', import.meta.url));
 const GOOD = fileURLToPath(new URL('./fixtures/good/', import.meta.url));
 
-// The codes of D10.3, written here on purpose (not imported) so that the test
-// fails if the validator drops one.
+// The codes of D10.3 (plus E_SHOT, 0.2 spec), written here on purpose (not
+// imported) so that the test fails if the validator drops one.
 const D10_CODES = [
   'E_USAGE', 'E_NODE_VERSION', 'E_JSON', 'E_FORMAT', 'E_SCHEMA',
   'E_COUNT_SCENES', 'E_COUNT_DECISIONS', 'E_COUNT_OPTIONS', 'E_COUNT_ENDINGS',
@@ -22,7 +23,7 @@ const D10_CODES = [
   'E_LIGHT_BASE', 'E_UI_MISSING', 'E_TEXT_LENGTH', 'E_TEXT_BLANK', 'E_BALLOON_LENGTH',
   'E_BALLOON_WORD', 'E_BALLOON_LINES', 'E_BEAT_EMPTY', 'E_REACTION', 'E_PARAM',
   'E_DURATION', 'E_TARGET', 'E_POSITION_SHARED', 'E_OFFSTAGE', 'E_MOVE', 'E_DISTANCE',
-  'E_ITEM', 'E_POSTURE', 'E_TOGETHER', 'E_DECISION_AFTER', 'E_DECISION_ORDER',
+  'E_ITEM', 'E_POSTURE', 'E_TOGETHER', 'E_SHOT', 'E_DECISION_AFTER', 'E_DECISION_ORDER',
   'E_REJOIN', 'E_WHEN_MISSING', 'E_NO_ENDING', 'E_UNREACHABLE_ENDING',
 ];
 const CLI_ONLY = new Set(['E_USAGE', 'E_NODE_VERSION']);
@@ -283,7 +284,37 @@ test('parameters, targets and reactions', () => {
   assert.ok(msgs.includes('/scenes/0/beats/5: action "jump" with variant "cartwheel" requires "to".'));
   assert.ok(msgs.includes('/scenes/0/beats/6/target: target of "talk" must be a character.'));
   assert.ok(msgs.includes('/scenes/0/beats/7/height: action "wave" does not take "height".'));
-  assert.ok(msgs.includes('/scenes/0/beats/8/to: a reaction beat (no action) only accepts emotion, intensity, target, duration and together; remove "to".'));
+  assert.ok(msgs.includes('/scenes/0/beats/8/to: a reaction beat (no action) only accepts emotion, intensity, target, duration, together and shot; remove "to".'));
+});
+
+test('the validator lists exactly these codes', async () => {
+  const { ERROR_CODES } = await import('../../plugins/tcia/skills/tcia/scripts/lib/validate.mjs');
+  assert.deepEqual([...ERROR_CODES].sort(), [...D10_CODES].sort());
+});
+
+// A83
+test('A83: two shots in one group give E_SHOT on the second', () => {
+  const s = example();
+  const legend = s.endings[0].scenes[0];
+  legend.beats[0].shot = 'close';
+  legend.beats[1].shot = 'wide';
+  const r = run(s);
+  assert.deepEqual(codes(r), ['E_SHOT']);
+  assert.equal(r.errors[0].path, '/endings/0/scenes/0/beats/1/shot');
+  assert.equal(r.errors[0].message, '/endings/0/scenes/0/beats/1/shot: only one beat per group may choose the shot.');
+  // One shot per group is fine, in consecutive groups too.
+  const t = example();
+  t.scenes[0].beats[0].shot = 'medium';
+  t.scenes[0].beats[1].shot = 'wide';
+  assert.equal(run(t).ok, true);
+});
+
+test('A83: a reaction beat accepts shot', () => {
+  const s = example();
+  s.scenes[0].beats[1] = { actor: 'rocky', target: 'nico', emotion: 'surprised', intensity: 3, shot: 'close' };
+  const r = run(s);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.ok, true);
 });
 
 test('references suggest the closest known id', () => {

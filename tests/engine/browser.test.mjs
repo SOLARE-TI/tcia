@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { prepare, outcomes } from '../../engine/src/core.mjs';
+import { prepare, outcomes, createPlayer } from '../../engine/src/core.mjs';
 import { findChrome, dumpDom, CHROME_SKIP } from './helpers/chrome.mjs';
 import { inject } from './helpers/inject.mjs';
 import { REPO, ENGINE_HTML, FIXTURES, loadCatalog, loadExample, allScripts, readJson } from './helpers/load.mjs';
@@ -19,6 +19,14 @@ function htmlAttrs(dom) {
   for (const a of m[1].matchAll(/([a-z-]+)="([^"]*)"/g)) out[a[1]] = a[2];
   return out;
 }
+
+// A101: the camera written on <html> (cx,cy,s), and whether it is wide
+function cameraOf(dom) {
+  const v = htmlAttrs(dom)['data-tcia-camera'];
+  return v ? v.split(',').map(Number) : null;
+}
+
+function isWide(c) { return !!c && c.length === 3 && Math.abs(c[0] - 960) <= 0.5 && Math.abs(c[1] - 540) <= 0.5 && Math.abs(c[2] - 1) <= 0.001; }
 
 function decode(s) { return s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"); }
 
@@ -90,6 +98,9 @@ test('A47: every armed story plays to its ending in Chrome with no errors and th
         const start = /<button type="button" id="tcia-start"[^>]*>([^<]*)<\/button>/.exec(r.dom);
         assert.equal(start && decode(start[1]), story.ui.start, label + ' start text');
         assert.ok(/data-tcia-frame-ms="[\d.]+"/.test(r.dom), label + ' frame-ms hook');
+        // the committed example HTMLs carry the engine they were built with; the camera hook is checked on
+        // the stories armed with this engine
+        if (!item.name.endsWith('.html')) assert.ok(isWide(cameraOf(r.dom)), label + ': camera at the end ' + htmlAttrs(r.dom)['data-tcia-camera']);
       }
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -163,6 +174,7 @@ test('A66 + A71: at every decision and every ending the buttons cross no charact
         const B = boxesOf(r.dom);
         const label = item.name + ' ' + c.what;
         assert.ok(B, label + ': no data-tcia-boxes');
+        assert.ok(isWide(cameraOf(r.dom)), label + ': camera ' + htmlAttrs(r.dom)['data-tcia-camera'] + ' (A101: wide)');
         assert.equal(B.buttons.length, c.n, label + ': visible buttons');
         assert.ok(B.actors.length > 0, label + ': actors');
         for (const b of B.buttons) {
@@ -186,6 +198,7 @@ test('A70: the title screen shows every character in a row, standing on the grou
     for (const item of list) {
       const r = dumpDom(item.file, { hash: 'tcia=stop:title' });
       assert.equal(htmlAttrs(r.dom)['data-tcia-state'], 'title', item.name);
+      assert.ok(isWide(cameraOf(r.dom)), item.name + ': camera ' + htmlAttrs(r.dom)['data-tcia-camera'] + ' (A101: wide)');
       const B = boxesOf(r.dom);
       assert.ok(B, item.name + ': no data-tcia-boxes');
       assert.deepEqual(B.actors.map((a) => a.id).sort(), item.script.characters.map((c) => c.id).sort(), item.name + ': cast on the title');
@@ -197,6 +210,53 @@ test('A70: the title screen shows every character in a row, standing on the grou
       for (let i = 1; i < row.length; i++) assert.ok(row[i - 1].body[2] <= row[i].body[0], item.name + ': ' + row[i - 1].id + ' and ' + row[i].id + ' overlap');
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// A109: time per step in auto mode, for the people test and for every story told in a tender or drama tone
+// (their moves into close shots are the slow ones); the camera fixtures too. Under --virtual-time-budget
+// performance.now() follows the virtual clock, so data-tcia-frame-ms reads near 0 in these runs: it is
+// printed, and the check uses Chrome's real time instead, the run to the end minus a run that stops on the
+// title (both build every scene), over the steps of 1/15 s the run takes. That includes the DOM work.
+function stepsOf(story, picks) {
+  const p = createPlayer(story);
+  p.start();
+  p.advance(0.0001);
+  let n = 0;
+  let k = 0;
+  while (p.state !== 'ended' && n < 1e6) {
+    if (p.state === 'deciding') { p.choose(Math.min((picks[k++] || 1) - 1, p.options.length - 1)); continue; }
+    p.advance(1 / 15);
+    n++;
+  }
+  return n;
+}
+
+test('A109: in auto mode at 1920×1080 a step takes less than 12 ms', opts, (t) => {
+  const mine = allScripts().filter((s) => s.name.includes('test-people-actions') || s.name.startsWith('fixtures/camera-') || ['tender', 'drama'].includes(s.script.meta.tone));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tcia-browser-'));
+  const engine = fs.readFileSync(ENGINE_HTML, 'utf8');
+  try {
+    for (const s of mine) {
+      const file = path.join(dir, s.script.meta.slug + '.html');
+      fs.writeFileSync(file, inject(engine, s.script));
+      const story = prepare(s.script, catalog);
+      const o = covering(story)[0];
+      const picks = story.decisions.map((d) => d.options.findIndex((x) => x.id === o.choices[d.id]) + 1);
+      let t0 = Date.now();
+      dumpDom(file, { hash: 'tcia=stop:title', width: 1920, height: 1080 });
+      const idle = Date.now() - t0;
+      t0 = Date.now();
+      const r = dumpDom(file, { hash: 'tcia=auto:' + picks.join('.'), width: 1920, height: 1080 });
+      const wall = Date.now() - t0;
+      const a = htmlAttrs(r.dom);
+      assert.equal(a['data-tcia-state'], 'ended', s.name);
+      const steps = stepsOf(story, picks);
+      const per = Math.max(0, wall - idle) / steps;
+      t.diagnostic(s.name + ': ' + per.toFixed(2) + ' ms per step in real time (' + wall + ' ms to the end, ' + idle + ' ms on the title, ' + steps + ' steps); data-tcia-frame-ms = ' + a['data-tcia-frame-ms'] + ' (virtual clock)');
+      assert.ok(per < 12, s.name + ': ' + per.toFixed(2) + ' ms per step');
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  t.diagnostic('machine: ' + os.cpus()[0].model + ', ' + os.cpus().length + ' threads, Node ' + process.version);
 });
 
 test('R8: with no hash the story waits on the title screen (it never starts playing without Enter or a click)', opts, () => {

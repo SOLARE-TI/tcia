@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:tcia:script:1",
-  "title": "TCIA script (guion), format 1",
-  "description": "CONTRACT FILE. Shape of a TCIA script. Catalog ids (actions, emotions, kinds, lights, bases, pieces, positions, items, look values) are plain identifiers here; membership in catalog.json is checked by the validator's semantic rules so it can suggest the closest id. Text length limits, references and story-flow rules are semantic rules too. Only these keywords are used: $schema, $id, $defs, $ref (local), title, description, type, properties, required, additionalProperties (false), items, minItems, maxItems, enum, const, pattern, minLength, maxLength, minimum, maximum, oneOf.",
+  "$id": "urn:tcia:script:2",
+  "title": "TCIA script (guion), formats 1 and 2",
+  "description": "CONTRACT FILE. Shape of a TCIA script. Catalog ids (actions, emotions, kinds, lights, bases, pieces, positions, items, look values, tones, temperaments, shots) are plain identifiers here; membership in catalog.json is checked by the validator's semantic rules so it can suggest the closest id. Text length limits, references and story-flow rules are semantic rules too, and so is the rule that tone, temperament, shot and the emotions determined, tender and embarrassed need format 2. Only these keywords are used: $schema, $id, $defs, $ref (local), title, description, type, properties, required, additionalProperties (false), items, minItems, maxItems, enum, const, pattern, minLength, maxLength, minimum, maximum, oneOf.",
   "type": "object",
   "required": ["tcia", "meta", "characters", "sets", "scenes", "decisions", "endings"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string", "description": "Optional, for editor autocomplete. Ignored." },
-    "tcia": { "const": 1, "description": "Format version." },
+    "tcia": { "enum": [1, 2], "description": "Format version. Format 2 adds meta.tone, characters[].temperament, beat.shot and the emotions determined, tender and embarrassed." },
     "meta": { "$ref": "#/$defs/meta" },
     "state": {
       "type": "array",
@@ -70,6 +70,7 @@
           "description": "Language of balloons, labels and title (ISO 639-1). es and en have built-in UI texts; any other language needs meta.ui."
         },
         "light": { "$ref": "#/$defs/catalogId" },
+        "tone": { "$ref": "#/$defs/catalogId", "description": "Format 2. Tone of the story (catalog tones): comedy (default), adventure, tender or drama. It sets how much the acting is exaggerated." },
         "ui": {
           "type": "object",
           "required": ["start", "restart", "decision"],
@@ -100,6 +101,7 @@
         "id": { "$ref": "#/$defs/id" },
         "name": { "$ref": "#/$defs/text" },
         "kind": { "$ref": "#/$defs/catalogId" },
+        "temperament": { "$ref": "#/$defs/catalogId", "description": "Format 2. How the character moves and waits (catalog temperaments). Default: the temperament of its kind." },
         "look": { "$ref": "#/$defs/look" }
       }
     },
@@ -210,9 +212,10 @@
         "intensity": { "type": "integer", "minimum": 1, "maximum": 3 },
         "say": { "$ref": "#/$defs/text" },
         "duration": { "type": "number", "minimum": 0.1, "maximum": 10 },
-        "together": { "type": "boolean", "description": "true: starts at the same time as the previous beat." }
+        "together": { "type": "boolean", "description": "true: starts at the same time as the previous beat." },
+        "shot": { "$ref": "#/$defs/catalogId", "description": "Format 2. Camera shot for this beat's group (catalog shots): wide, medium or close. Without it the camera chooses. At most one beat per group has a shot." }
       },
-      "description": "A beat without 'action' is a reaction beat: it needs 'emotion' and may have 'target' (look at) and 'duration' — semantic rule."
+      "description": "A beat without 'action' is a reaction beat: it needs 'emotion' and may have 'target' (look at), 'duration' and 'shot' — semantic rule."
     },
     "decision": {
       "type": "object",

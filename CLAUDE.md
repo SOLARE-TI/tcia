@@ -11,24 +11,24 @@ This repository is also the plugin's marketplace (`.claude-plugin/marketplace.js
 - **The contract does not change without a spec**: `plugins/tcia/skills/tcia/contract/` (catalog, schema, example) and `tests/repo/forbidden-terms.sha256.json`. A change there is a new spec and, in the same change, catalog, engine, validator, tests and examples.
 - **`assets/engine.html` is generated** by `engine/build.mjs` from `engine/`. Never edit it by hand; commit it after `npm run build:engine`.
 - **SKILL.md stays under 500 lines**; reference material goes in `references/`.
-- **No names of existing works.** No file names an existing work or credits the style to one. Describe the style only in your own words: flat geometric cartoon, lowpoly with smooth silhouettes, well-joined parts and light faceting, no gradients, exaggerated action. `tests/repo/forbidden-terms.test.mjs` checks every file against hashed terms.
-- **Comedy at all times**: every scene of every example has a gag; family humor, no real violence.
+- **No names of existing works.** No file names an existing work or credits the style to one. Describe the style only in your own words: flat cartoon with smooth curved outlines, well-joined parts and one flat shadow per part, no gradients, acting that follows the story's tone. `tests/repo/forbidden-terms.test.mjs` checks every file against hashed terms.
+- **Tone follows the story**: `meta.tone` is `comedy` (also for format 1 scripts, which have no tone), `adventure`, `tender` or `drama`. With `comedy` and `adventure` every scene of every example has a gag; with `tender` and `drama`, a dramatic moment instead. In every tone: family humor, no real violence, endings that may be bittersweet but never cruel or dark.
 - **Tests never write inside the repository**: only under `os.tmpdir()`, and they clean up.
 - Nothing personal or private in the repository: no local paths, data or secrets.
 
 ## Where to look
 
-The full design is `specs/shared/2026-11-25/00_primera-version.md` ("this spec" below).
+The full design is `specs/shared/2026-11-25/00_primera-version.md` ("this spec" below). Version 0.2 (script format 2, tone, temperament, acting, curved drawing and the automatic camera) is `specs/shared/2026-12-03/00_actuacion-curvas-camara.md` ("the 0.2 spec").
 
 | If you're going to… | Read… |
 |---|---|
-| change how something is drawn or animated | this spec D13, `engine/src/`, `contract/catalog.json`, `tests/engine/` |
-| change the validator or its messages | D10, `scripts/lib/`, `references/errors.md`, `tests/validator/` |
-| change the builder or the engine placeholder | D11, D12, `tests/build/` |
+| change how something is drawn or animated | this spec D13; the 0.2 spec D4 (drawing), D5-D8 (acting) and D10 (camera); `engine/src/`, `contract/catalog.json`, `tests/engine/` |
+| change the validator or its messages | D10 and the 0.2 spec D11, `scripts/lib/`, `references/errors.md`, `tests/validator/` |
+| change the builder or the engine placeholder | D11, D12 and the 0.2 spec D12, `tests/build/` |
 | add an action variant, a piece, a kind or any catalog id | D6 ("Ampliar el catálogo"): write a spec first; then catalog, engine, validator, tests and examples in one change |
-| change the script format | D7, D8, D9, `contract/script.schema.json`: new spec and a new `tcia` format number |
-| edit what the skill tells Claude | D3, D4, `SKILL.md`, `references/` (including `references/comedy-guide.md`) |
-| add or rebuild an example | D15, `examples/`, `npm run build:examples` |
+| change the script format | D7, D8, D9 and the 0.2 spec D1-D3 (format 2), `contract/script.schema.json`: new spec and a new `tcia` format number |
+| edit what the skill tells Claude | D3, D4 and the 0.2 spec D9 and D15, `SKILL.md`, `references/` (including `references/comedy-guide.md` and `references/acting-guide.md`) |
+| add or rebuild an example | D15 and the 0.2 spec D13, `examples/`, `npm run build:examples` |
 | run the tests | D16 and the commands below |
 | release a version | D20 |
 
@@ -40,7 +40,7 @@ Paths like `contract/`, `scripts/`, `references/` and `assets/` are inside `plug
 npm test                      # every test (node --test)
 npm run test:engine           # engine logic, drawing and browser tests (Chrome or Chromium; set TCIA_CHROME if needed)
 npm run test:validator        # contract, validator and builder
-npm run test:examples         # the five examples: validity, coverage, comedy, engine agreement
+npm run test:examples         # the six examples: validity, coverage, gags and acting, engine agreement
 npm run test:repo             # layout, docs, hygiene and forbidden terms
 npm run build:engine          # regenerate assets/engine.html from engine/
 npm run check:engine          # fail if assets/engine.html is out of date

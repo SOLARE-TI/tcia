@@ -242,13 +242,17 @@ export function tciaBoot() {
     const f = player.frame();
     if (f.sceneId !== mountedScene) mountScene(f.sceneId);
     tciaApply(keyed, view.update(f));
+    // test hook: the camera of the frame drawn, centre and scale on the stage (D10)
+    const cam = view.camera();
+    setAttr('data-tcia-camera', cam.cx + ',' + cam.cy + ',' + cam.s);
     fade.style.opacity = f.fade > 0 ? f.fade.toFixed(3) : '0';
     syncHooks();
     if (frozen) writeBoxes();
   }
 
   // test hook (with #tcia=stop:…): boxes of the visible buttons, measured in the DOM, and of the
-  // characters, measured on the drawing, all in viewBox coordinates
+  // characters, measured on the drawing, all in viewBox coordinates: where they are on the screen, after
+  // the camera
   function writeBoxes() {
     const r = svg.getBoundingClientRect();
     if (!r.width) return;

@@ -16,7 +16,7 @@ export const ERROR_CODES = [
   'E_DUPLICATE_ID', 'E_ID_CLASH', 'E_REF', 'E_CATALOG', 'E_LOOK_KEY', 'E_PIECE', 'E_LIGHT_BASE',
   'E_UI_MISSING', 'E_TEXT_LENGTH', 'E_TEXT_BLANK', 'E_BALLOON_LENGTH', 'E_BALLOON_WORD',
   'E_BALLOON_LINES', 'E_BEAT_EMPTY', 'E_REACTION', 'E_PARAM', 'E_DURATION', 'E_TARGET',
-  'E_POSITION_SHARED', 'E_OFFSTAGE', 'E_MOVE', 'E_DISTANCE', 'E_ITEM', 'E_POSTURE', 'E_TOGETHER',
+  'E_POSITION_SHARED', 'E_OFFSTAGE', 'E_MOVE', 'E_DISTANCE', 'E_ITEM', 'E_POSTURE', 'E_TOGETHER', 'E_SHOT',
   'E_DECISION_AFTER', 'E_DECISION_ORDER', 'E_REJOIN', 'E_WHEN_MISSING', 'E_NO_ENDING',
   'E_UNREACHABLE_ENDING',
 ];
@@ -26,6 +26,10 @@ export const WARNING_CODES = [
 ];
 
 const LONG_PATH_SECONDS = 360;
+// Script formats this validator reads. Format 2 adds meta.tone,
+// characters[].temperament, beat.shot and three emotions (0.2 spec, D1).
+export const FORMATS = [1, 2];
+const FORMAT_2_EMOTIONS = ['determined', 'tender', 'embarrassed'];
 const REACTION_ONLY_FORBIDDEN = ['variant', 'to', 'item', 'height', 'say'];
 const PARAMS = ['to', 'target', 'item', 'height', 'say'];
 
@@ -80,13 +84,13 @@ export function validate(script, { catalog, schema }) {
   const done = () => finish(script, errors, warnings, null);
 
   // V4: format, before the schema.
-  if (!isPlainObject(script) || script.tcia !== 1) {
+  if (!isPlainObject(script) || !FORMATS.includes(script.tcia)) {
     let found;
     if (!isPlainObject(script)) found = typeName(script);
     else if (!('tcia' in script)) found = 'nothing';
     else found = JSON.stringify(script.tcia);
     const path = isPlainObject(script) && 'tcia' in script ? '/tcia' : '';
-    errors.push(makeError('E_FORMAT', path, `Unsupported format: "tcia" must be 1 (found ${found}).`));
+    errors.push(makeError('E_FORMAT', path, `Unsupported format: "tcia" must be 1 or 2 (found ${found}).`));
     return done();
   }
 
@@ -94,8 +98,15 @@ export function validate(script, { catalog, schema }) {
   for (const e of checkSchema(script, schema)) errors.push(fromSchemaError(e, script, catalog));
   if (errors.length > 0) return done();
 
-  // V7-V24: identity, references, catalog, texts, parameters.
+  // Format 1 cannot use what format 2 added: one E_FORMAT per use. Like the
+  // schema phase, it stops here, so the fix ("tcia": 2) comes first.
   const scenes = collectScenes(script);
+  if (script.tcia === 1) {
+    format1Checks(script, scenes, errors);
+    if (errors.length > 0) return done();
+  }
+
+  // V7-V24: identity, references, catalog, texts, parameters.
   semanticA(script, catalog, scenes, errors);
   const phaseA = errors.slice();
 
@@ -124,6 +135,28 @@ export function validate(script, { catalog, schema }) {
     }
   }
   return finish(script, errors, warnings, stats);
+}
+
+// Format 1 scripts: every use of tone, temperament, shot or a format 2
+// emotion is an E_FORMAT at its own path (0.2 spec, D1 and D11).
+function format1Checks(script, scenes, errors) {
+  const needs = (path, message) => errors.push(makeError('E_FORMAT', path, message));
+  const field = (path, name) => needs(path, `"${name}" needs "tcia": 2.`);
+  const emotion = (value, path) => {
+    if (FORMAT_2_EMOTIONS.includes(value)) needs(path, `Emotion "${value}" needs "tcia": 2.`);
+  };
+  if (script.meta.tone !== undefined) field('/meta/tone', 'tone');
+  script.characters.forEach((c, i) => {
+    if (c.temperament !== undefined) field(join('/characters', i, 'temperament'), 'temperament');
+  });
+  for (const { scene, path } of scenes) {
+    scene.cast.forEach((c, j) => emotion(c.emotion, join(path, 'cast', j, 'emotion')));
+    scene.beats.forEach((beat, n) => {
+      const bp = join(path, 'beats', n);
+      emotion(beat.emotion, join(bp, 'emotion'));
+      if (beat.shot !== undefined) field(join(bp, 'shot'), 'shot');
+    });
+  }
 }
 
 function makeWarning(code, path, message) {
@@ -171,7 +204,9 @@ function catalogFieldOf(path, script, catalog) {
   const t = path.split('/').slice(1);
   const at = (n) => resolve(script, t.slice(0, n));
   if (t[0] === 'meta' && t[1] === 'light' && t.length === 2) return { category: 'light' };
+  if (t[0] === 'meta' && t[1] === 'tone' && t.length === 2) return { category: 'tone' };
   if (t[0] === 'characters' && t.length === 3 && t[2] === 'kind') return { category: 'kind' };
+  if (t[0] === 'characters' && t.length === 3 && t[2] === 'temperament') return { category: 'temperament' };
   if (t[0] === 'characters' && t.length === 4 && t[2] === 'look') {
     const kind = catalog.kinds[(at(2) || {}).kind];
     if (!kind || !catalog.attributeSets[kind.attributeSet][t[3]]) return null;
@@ -215,6 +250,7 @@ function catalogFieldOf(path, script, catalog) {
       case 'target': return { category: 'position' };
       case 'height': return { category: 'height' };
       case 'emotion': return { category: 'emotion' };
+      case 'shot': return { category: 'shot' };
       default: return null;
     }
   }
@@ -344,6 +380,7 @@ function semanticA(script, catalog, scenes, errors) {
   const meta = script.meta;
   text(meta.title, '/meta/title', 'title', T.titleMaxChars);
   inCatalog(meta.light, 'light', null, '/meta/light');
+  if (meta.tone !== undefined) inCatalog(meta.tone, 'tone', null, '/meta/tone');
   if (!catalog.ui[meta.lang] && !meta.ui) {
     err('E_UI_MISSING', '/meta/lang', `meta.lang "${meta.lang}" has no built-in UI texts; add meta.ui with start, restart and decision.`);
   }
@@ -362,6 +399,7 @@ function semanticA(script, catalog, scenes, errors) {
       err('E_ID_CLASH', join(cp, 'id'), `Character id "${c.id}" is also a stage position; rename the character.`);
     }
     text(c.name, join(cp, 'name'), 'name', T.nameMaxChars);
+    if (c.temperament !== undefined) inCatalog(c.temperament, 'temperament', null, join(cp, 'temperament'));
     if (inCatalog(c.kind, 'kind', null, join(cp, 'kind')) && c.look) {
       const setName = catalog.kinds[c.kind].attributeSet;
       const attrs = catalog.attributeSets[setName];
@@ -477,7 +515,7 @@ function semanticA(script, catalog, scenes, errors) {
             if (beat[f] !== undefined) {
               const p = join(bp, f);
               err('E_REACTION', p,
-                `${p}: a reaction beat (no action) only accepts emotion, intensity, target, duration and together; remove "${f}".`);
+                `${p}: a reaction beat (no action) only accepts emotion, intensity, target, duration, together and shot; remove "${f}".`);
             }
           }
         }
@@ -509,6 +547,7 @@ function semanticA(script, catalog, scenes, errors) {
         duration(beat, bp, action.duration, beat.action);
       }
       if (beat.emotion !== undefined) inCatalog(beat.emotion, 'emotion', null, join(bp, 'emotion'));
+      if (beat.shot !== undefined) inCatalog(beat.shot, 'shot', null, join(bp, 'shot'));
       if (beat.say !== undefined && beat.action !== undefined) balloon(beat.say, join(bp, 'say'));
     });
   }

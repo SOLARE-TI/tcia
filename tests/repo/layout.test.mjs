@@ -1,5 +1,7 @@
 // A1: the tree matches D1 and §6 (nothing missing, nothing extra).
 // A7: MIT license and the manifests of D2.
+// A116 (0.2 spec, D15): version 0.2.0, descriptions without "lowpoly",
+// `cartoon` in keywords and tags, the acting guide and the 0.2 spec.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +13,7 @@ import { repoFiles } from './walk.mjs';
 const files = repoFiles();
 const SKILL = 'plugins/tcia/skills/tcia';
 
-const REFERENCES = ['catalog-guide.md', 'comedy-guide.md', 'errors.md', 'report.md', 'script-format.md', 'story-craft.md'];
+const REFERENCES = ['acting-guide.md', 'catalog-guide.md', 'comedy-guide.md', 'errors.md', 'report.md', 'script-format.md', 'story-craft.md'];
 
 // Owned by the skill side (B) and the contract: exact files.
 const EXACT = [
@@ -33,6 +35,7 @@ const EXACT = [
   'examples/rebuild.mjs',
   'tests/repo/forbidden-terms.sha256.json',
   'specs/shared/2026-11-25/00_primera-version.md',
+  'specs/shared/2026-12-03/00_actuacion-curvas-camara.md',
 ];
 
 // Every file must match one of these.
@@ -93,25 +96,25 @@ test('D2: plugin.json and marketplace.json are exactly the spec ones', () => {
   assert.deepEqual(readJson(path.join(ROOT, 'plugins/tcia/.claude-plugin/plugin.json')), {
     name: 'tcia',
     displayName: 'TCIA (Taller Creativo IA Animation)',
-    version: '0.1.0',
-    description: 'Interactive 2D lowpoly cartoon animations from a story idea: Claude writes a JSON script, a validator checks it and a fixed engine turns it into one self-contained HTML file.',
+    version: '0.2.0',
+    description: 'Interactive 2D cartoon animations from a story idea: Claude writes a JSON script, a validator checks it and a fixed engine turns it into one self-contained HTML file.',
     author: { name: 'Solare S.A.S.', url: 'https://github.com/SOLARE-TI' },
     homepage: 'https://github.com/SOLARE-TI/tcia',
     repository: 'https://github.com/SOLARE-TI/tcia',
     license: 'MIT',
-    keywords: ['animation', 'interactive-story', 'lowpoly', 'svg', 'storytelling', 'animacion', 'historia-interactiva'],
+    keywords: ['animation', 'interactive-story', 'cartoon', 'svg', 'storytelling', 'animacion', 'historia-interactiva'],
   });
   assert.deepEqual(readJson(path.join(ROOT, '.claude-plugin/marketplace.json')), {
     name: 'tcia',
-    description: 'TCIA: a Claude Code skill that turns a story idea into an interactive lowpoly animation.',
+    description: 'TCIA: a Claude Code skill that turns a story idea into an interactive cartoon animation.',
     owner: { name: 'Solare S.A.S.', url: 'https://github.com/SOLARE-TI' },
     plugins: [
       {
         name: 'tcia',
         source: './plugins/tcia',
-        description: 'Story idea in, one interactive lowpoly animation (.html) out.',
+        description: 'Story idea in, one interactive cartoon animation (.html) out.',
         category: 'creative',
-        tags: ['animation', 'storytelling', 'lowpoly'],
+        tags: ['animation', 'storytelling', 'cartoon'],
       },
     ],
   });
@@ -128,7 +131,7 @@ test('D5: every JavaScript file is .mjs', () => {
 });
 
 test('D4: the test prompts are stored', () => {
-  for (const name of ['es-completo', 'en-fantasia', 'es-una-escena', 'activacion-es', 'activacion-en']) {
+  for (const name of ['es-completo', 'en-fantasia', 'es-una-escena', 'activacion-es', 'activacion-en', 'es-drama']) {
     assert.ok(files.includes(`tests/repo/fixtures/prompts/${name}.txt`), name);
   }
 });

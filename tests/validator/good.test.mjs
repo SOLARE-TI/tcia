@@ -1,4 +1,5 @@
-// A19: at least 5 good scripts (the contract example and 4 more) pass.
+// A19: at least 5 good scripts (the contract example and 4 more) pass, in
+// formats 1 and 2.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,6 +35,11 @@ for (const f of files) {
     for (const e of script.endings) assert.ok(r.stats.endingsReach[e.id] > 0, `ending ${e.id} reachable`);
   });
 }
+
+test('the good fixtures cover formats 1 and 2 (A84, A83)', () => {
+  const formats = new Set(files.map((f) => readJson(path.join(GOOD, f)).tcia));
+  assert.deepEqual([...formats].sort(), [1, 2]);
+});
 
 test('the good fixtures use es, en and pt (with meta.ui)', () => {
   const langs = files.map((f) => readJson(path.join(GOOD, f)).meta);

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepare, createPlayer, sampleScene, TITLE_SCENE } from '../../engine/src/core.mjs';
-import { buildSceneView, rigUpdate, rootMatrix } from '../../engine/src/draw/scene.mjs';
+import { buildSceneView, rigUpdate, rootMatrix, toScreen } from '../../engine/src/draw/scene.mjs';
 import { buildPoseTable, TAKE_PAUSE } from '../../engine/src/pose.mjs';
 import { h, measure, boxesCross, boxCross, boxArea, parseTransform, mApply, walkTree, applyUpdates } from '../../engine/src/draw/svg.mjs';
 import { MAX_BODY_OVERLAP, MAX_TAIL_PX } from '../../engine/src/draw/balloon.mjs';
@@ -37,16 +37,38 @@ function tailTip(node, kind, upd) {
   return mApply(M, p);
 }
 
+// the size on the screen of the first text inside node: its font size times every scale above it, from the
+// scene's root down (the balloon's own pop scale included)
+function textOnScreen(tree, node, upd) {
+  let found = null;
+  const walk = (n, k, under) => {
+    if (found !== null || !n || typeof n !== 'object') return;
+    const u = n.k ? upd[n.k] : null;
+    const tf = u && u.transform !== undefined ? u.transform : n.attrs && n.attrs.transform;
+    const k2 = tf ? k * parseTransform(tf)[0] : k;
+    const inside = under || n === node;
+    if (inside && n.tag === 'text') { found = Number(n.attrs['font-size']) * k2; return; }
+    for (const c of n.children || []) walk(c, k2, inside);
+  };
+  walk(tree, 1, false);
+  return found;
+}
+
 // one pass each 1/15 s over every distinct scene play of every path
 let scanned = null;
 function scan() {
   if (scanned) return scanned;
-  const res = { frames: 0, balloons: { frames: 0, beats: new Set(), errs: [], worstBody: 0, worstTip: 0, worstTail: 0 }, order: [], fx: [], ground: [], groundFrames: 0 };
+  const res = { frames: 0, closer: 0, balloons: { frames: 0, closer: 0, beats: new Set(), errs: [], worstBody: 0, worstTip: 0, worstTail: 0 }, text: { frames: 0, closer: 0, errs: [] }, order: [], fx: [], ground: [], groundFrames: 0 };
   for (const s of SCRIPTS) {
     const story = prepare(s.script, catalog);
     eachPlayFrame(story, 1 / 15, (f, view, upd) => {
       res.frames++;
       const at = s.name + ' ' + f.sceneId + ' @' + f.t.toFixed(2);
+      // everything below is measured on the screen, after the camera (D10, A108): the character boxes, the
+      // balloons (drawn outside the camera) and the effects, taken from the stage through the camera
+      const CM = parseTransform(upd.camera.transform);
+      const closer = CM[0] > 1.001;
+      if (closer) res.closer++;
       const boxes = view.boxes();
       const byId = {};
       for (const b of boxes) byId[b.id] = b;
@@ -68,6 +90,7 @@ function scan() {
         }
         const R = res.balloons;
         R.frames++;
+        if (closer) R.closer++;
         R.beats.add(s.name + ' ' + f.sceneId + ' ' + bl.beat);
         if (!plan || !(plan.evaluated >= 2)) R.errs.push(at + ': balloon evaluated ' + (plan && plan.evaluated) + ' places');
         // the balloon itself stays on the canvas (its tail may point out, at a speaker leaving it)
@@ -81,6 +104,13 @@ function scan() {
           const o = (boxCross(parts.body, b.body) + (b.id === bl.actor ? 0 : boxCross(parts.tail, b.body))) / boxArea(b.body);
           if (o > R.worstBody) R.worstBody = o;
           if (o > MAX_BODY_OVERLAP) R.errs.push(at + ': balloon over the body of ' + b.id + ' ' + (o * 100).toFixed(1) + ' %');
+        }
+        // A108: with the balloon at rest (its pop scale 1) the text measures the catalog's size on the screen
+        if (parseTransform(upd[node.k].transform)[0] === 1) {
+          const px = textOnScreen(view.tree, node, upd);
+          res.text.frames++;
+          if (closer) res.text.closer++;
+          if (Math.abs(px - catalog.text.balloonFontSize) > 0.01) res.text.errs.push(at + ': balloon text of ' + px + ' px on the screen');
         }
         const tip = tailTip(node, bl.kind, upd);
         const own = distToBox(tip, byId[bl.actor].head);
@@ -107,7 +137,9 @@ function scan() {
         if (n.k && /^a:[^:]+:root$/.test(n.k) && i < firstChar) firstChar = i;
       });
       if (firstChar !== Infinity && lastPiece > firstChar) res.order.push(at + ': a piece is drawn after a character');
-      const cast = view.tree.children.find((c) => c.attrs['data-layer'] === 'cast').children.map((c) => c.k.split(':')[1]);
+      let castLayer = null;
+      walkTree(view.tree, (n) => { if (!castLayer && n.attrs && n.attrs['data-layer'] === 'cast') castLayer = n; });
+      const cast = castLayer.children.map((c) => c.k.split(':')[1]);
       const acting = new Set(f.actors.filter((a) => a.act).map((a) => a.id));
       const firstActing = cast.findIndex((id) => acting.has(id));
       if (firstActing >= 0 && cast.slice(firstActing).some((id) => !acting.has(id))) res.order.push(at + ': an actor of the current beat is behind a still character (' + cast.join(',') + ')');
@@ -116,7 +148,8 @@ function scan() {
         const own = measure(sv.view.tree, I, upd).fx.concat(measure(sv.fxNode, I, upd).fx);
         for (const e of own) {
           if (!e.b) continue;
-          for (const o of boxes) if (o.id !== b.id && boxesCross(e.b, o.head)) res.fx.push(at + ': ' + e.fx + ' of ' + b.id + ' crosses the head of ' + o.id);
+          const eb = toScreen(CM, e.b);
+          for (const o of boxes) if (o.id !== b.id && boxesCross(eb, o.head)) res.fx.push(at + ': ' + e.fx + ' of ' + b.id + ' crosses the head of ' + o.id);
         }
       }
       // A69: lying, or sitting on the floor
@@ -124,7 +157,9 @@ function scan() {
         const floor = a.posture === 'lying' || (a.posture === 'sitting' && !(a.seatH > 0));
         if (!floor || !byId[a.id]) continue;
         res.groundFrames++;
-        if (byId[a.id].head[3] > GY + 2) res.ground.push(at + ': head of ' + a.id + ' (' + a.posture + ') reaches y=' + byId[a.id].head[3].toFixed(1));
+        // the ground line and its 2 px on the screen
+        const gy = CM[3] * (GY + 2) + CM[5];
+        if (byId[a.id].head[3] > gy) res.ground.push(at + ': head of ' + a.id + ' (' + a.posture + ') reaches y=' + byId[a.id].head[3].toFixed(1) + ' on the screen (ground ' + gy.toFixed(1) + ')');
       }
     });
   }
@@ -167,8 +202,16 @@ test('A67 (R2): balloons pick among candidates, never cover a head, stay inside,
   t.diagnostic('MAX_BODY_OVERLAP = ' + MAX_BODY_OVERLAP + ' (share of a body box under the balloon box plus its tail box); worst seen ' + (R.worstBody * 100).toFixed(1) + ' %');
   t.diagnostic('tail tip at most ' + TAIL_REACH + ' px from the speaker\'s head; worst seen ' + R.worstTip.toFixed(1) + ' px; ' + R.beats.size + ' beats with say, ' + R.frames + ' frames');
   t.diagnostic('MAX_TAIL_PX = ' + MAX_TAIL_PX + ' px (with the speaker\'s head on the canvas); worst seen ' + R.worstTail.toFixed(1) + ' px');
+  t.diagnostic('measured on the screen (A108): ' + R.closer + ' of ' + R.frames + ' balloon frames with the camera closer than wide; ' + scan().closer + ' of ' + scan().frames + ' frames in all');
   assert.ok(R.beats.size > 10);
   assert.deepEqual(R.errs.slice(0, 10), []);
+});
+
+test('A108: balloon text measures the catalog\'s font size on the screen whatever the camera', (t) => {
+  const r = scan().text;
+  t.diagnostic('balloon frames at rest: ' + r.frames + ', ' + r.closer + ' of them with the camera closer than wide; font size ' + catalog.text.balloonFontSize + ' px');
+  assert.ok(r.closer > 100);
+  assert.deepEqual(r.errs.slice(0, 10), []);
 });
 
 test('A68 (R3): characters in front of every piece, actors of the beat in front, effects off the other heads', () => {

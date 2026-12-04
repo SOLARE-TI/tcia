@@ -80,6 +80,7 @@ export function simulateScene(scene, scenePath, catalog) {
 
     const participants = new Map();
     let balloonBeat = null;
+    let shotBeat = null;
     let groupSeconds = 0;
     const plans = [];
 
@@ -109,6 +110,15 @@ export function simulateScene(scene, scenePath, catalog) {
           errors.push(error('E_TOGETHER', sp, `${sp}: only one beat per group may have a balloon.`));
         } else {
           balloonBeat = i;
+        }
+      }
+      // One camera shot per group (format 2): the shot frames the whole group.
+      if (beat.shot !== undefined) {
+        if (shotBeat !== null) {
+          const shp = join(bp, 'shot');
+          errors.push(error('E_SHOT', shp, `${shp}: only one beat per group may choose the shot.`));
+        } else {
+          shotBeat = i;
         }
       }
 

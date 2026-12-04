@@ -1,5 +1,5 @@
 {
-  "tcia": 2,
+  "tcia": 1,
   "meta": {
     "title": "Nico and the Ramp",
     "slug": "nico-and-the-ramp",
@@ -106,7 +106,7 @@
           "actor": "rocky",
           "action": "jump",
           "height": "low",
-          "emotion": "happy"
+          "emotion": "tender"
         },
         {
           "actor": "rocky",

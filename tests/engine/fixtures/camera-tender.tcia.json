@@ -1,0 +1,107 @@
+{
+  "tcia": 2,
+  "meta": {
+    "title": "Camera tender",
+    "slug": "camera-tender",
+    "lang": "es",
+    "light": "sunset",
+    "tone": "tender"
+  },
+  "characters": [
+    { "id": "tere", "name": "Tere", "kind": "old_woman", "temperament": "calm" },
+    { "id": "lalo", "name": "Lalo", "kind": "boy", "temperament": "shy" },
+    { "id": "miga", "name": "Miga", "kind": "cat", "temperament": "calm" }
+  ],
+  "sets": [
+    { "id": "porch", "base": "countryside" }
+  ],
+  "scenes": [
+    {
+      "id": "goodbye",
+      "set": "porch",
+      "cast": [
+        { "who": "tere", "at": "left", "facing": "right", "emotion": "sad", "intensity": 2 },
+        { "who": "lalo", "at": "center_left", "facing": "left" },
+        { "who": "miga", "at": "far_right", "facing": "left" }
+      ],
+      "beats": [
+        { "actor": "tere", "action": "talk", "target": "lalo", "say": "Te voy a extrañar mucho." },
+        { "actor": "lalo", "action": "talk", "target": "tere", "emotion": "neutral", "say": "Yo también, abuela." },
+        { "actor": "lalo", "emotion": "happy", "intensity": 3 },
+        { "actor": "lalo", "action": "walk", "to": "center" },
+        { "actor": "tere", "action": "talk", "target": "lalo", "emotion": "happy", "intensity": 1, "say": "Vuelve pronto.", "shot": "medium" }
+      ]
+    },
+    {
+      "id": "porch_cat",
+      "set": "porch",
+      "cast": [
+        { "who": "lalo", "at": "center", "facing": "right" },
+        { "who": "miga", "at": "center_right", "facing": "left" }
+      ],
+      "beats": [
+        { "actor": "miga", "emotion": "sad", "intensity": 3, "duration": 0.8 },
+        { "actor": "lalo", "action": "hug", "target": "miga", "emotion": "happy", "intensity": 2 },
+        { "actor": "lalo", "action": "talk", "target": "miga", "say": "Tú cuidas la casa.", "shot": "close" }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "after": "goodbye",
+      "options": [
+        { "id": "porch", "label": "Ir al porche", "rejoin": "porch_cat" },
+        { "id": "garden", "label": "Ir al jardín", "rejoin": "porch_cat" }
+      ]
+    },
+    {
+      "id": "d2",
+      "after": "porch_cat",
+      "options": [
+        { "id": "stay", "label": "Quedarse un rato", "rejoin": "@endings" },
+        { "id": "leave", "label": "Salir ya", "rejoin": "@endings" }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_stay",
+      "title": "Un rato más",
+      "when": { "choice": "d2", "is": "stay" },
+      "scenes": [
+        {
+          "id": "stay_end",
+          "set": "porch",
+          "cast": [ { "who": "tere", "at": "center_left", "facing": "right" }, { "who": "lalo", "at": "center", "facing": "left" } ],
+          "beats": [ { "actor": "lalo", "action": "hug", "target": "tere", "emotion": "happy", "intensity": 2 } ]
+        }
+      ]
+    },
+    {
+      "id": "end_garden",
+      "title": "El jardín",
+      "when": { "choice": "d1", "is": "garden" },
+      "scenes": [
+        {
+          "id": "garden_end",
+          "set": "porch",
+          "cast": [ { "who": "tere", "at": "center" } ],
+          "beats": [ { "actor": "tere", "action": "think", "emotion": "happy", "intensity": 2, "say": "Qué buen nieto." } ]
+        }
+      ]
+    },
+    {
+      "id": "end_road",
+      "title": "El camino",
+      "scenes": [
+        {
+          "id": "road_end",
+          "set": "porch",
+          "cast": [ { "who": "lalo", "at": "center" } ],
+          "beats": [ { "actor": "lalo", "action": "walk", "to": "offstage_right", "emotion": "sad", "intensity": 1 } ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 // TCIA engine logic: script normalization, scene timelines (D8, D9), player state machine,
 // conditions, path walking and text helpers. No DOM here: Node tests import this file directly.
 
-export const FORMAT = 1;
-export const ENGINE_VERSION = '0.1.0';
+// script formats this engine reads (format 2 adds tone, temperament, shot and three emotions)
+export const FORMATS = [1, 2];
+export const ENGINE_VERSION = '0.2.0';
 
 // ---------- small math helpers shared by every module ----------
 
@@ -150,6 +151,20 @@ function resolveLook(ch, kind, catalog) {
     look[attr] = v;
   }
   return look;
+}
+
+// The story's tone (spec 0.2, D5): the one the script gives, or comedy (format 1 scripts have none).
+function resolveTone(meta, catalog) {
+  const tone = meta.tone === undefined || meta.tone === null ? 'comedy' : meta.tone;
+  if (catalog.tones && !catalog.tones[tone]) throw new TypeError('TCIA: unknown tone ' + tone);
+  return tone;
+}
+
+// A character's temperament (spec 0.2, D6): the one the script gives, or its kind's.
+function resolveTemperament(ch, kind, catalog) {
+  const tp = ch.temperament === undefined || ch.temperament === null ? (kind.temperament || null) : ch.temperament;
+  if (tp !== null && catalog.temperaments && !catalog.temperaments[tp]) throw new TypeError('TCIA: unknown temperament ' + tp);
+  return tp;
 }
 
 function resolvePieces(set, base, catalog) {
@@ -328,7 +343,9 @@ function compileScene(story, scene, role) {
         emotion: b.emotion || null, intensity: null,
         say: b.say !== undefined ? b.say : null,
         balloon: b.say !== undefined ? (act && act.balloon === 'thought' ? 'thought' : 'speech') : null,
-        seatTo: 0, lieTo: null, receiver: null, itemId: null, itemKind: null
+        seatTo: 0, lieTo: null, receiver: null, itemId: null, itemKind: null,
+        // the shot the beat asks for, for the camera of its group (format 2, D10)
+        shot: b.shot || null
       };
       // results
       const r = state[b.actor];
@@ -403,12 +420,12 @@ function compileScene(story, scene, role) {
 export function prepare(script, catalog) {
   if (!script || typeof script !== 'object' || Array.isArray(script)) throw new TypeError('TCIA: the script must be an object');
   if (!catalog || typeof catalog !== 'object' || !catalog.actions || !catalog.positions) throw new TypeError('TCIA: the catalog is missing');
-  if (script.tcia !== FORMAT) throw new TypeError('TCIA: unsupported script format ' + script.tcia);
+  if (FORMATS.indexOf(script.tcia) < 0) throw new TypeError('TCIA: unsupported script format ' + script.tcia);
   const meta = script.meta;
   if (!meta || typeof meta !== 'object') throw new TypeError('TCIA: meta is missing');
   const story = {
-    format: FORMAT, catalog,
-    meta: { title: String(meta.title || ''), slug: meta.slug, lang: meta.lang || 'en', light: meta.light },
+    format: script.tcia, catalog,
+    meta: { title: String(meta.title || ''), slug: meta.slug, lang: meta.lang || 'en', light: meta.light, tone: resolveTone(meta, catalog) },
     ui: null, vars: [], characters: {}, sets: {}, scenes: {}, main: [], decisions: [], decisionAfter: {}, endings: []
   };
   if (!catalog.lights[story.meta.light]) throw new TypeError('TCIA: unknown light ' + story.meta.light);
@@ -420,7 +437,8 @@ export function prepare(script, catalog) {
     const look = resolveLook(ch, kind, catalog);
     story.characters[ch.id] = {
       id: ch.id, name: ch.name, kind: ch.kind, rig: kind.rig, group: kind.group, look,
-      heightPx: kind.heightPx[look[kind.heightBy]] || kind.heightPx[Object.keys(kind.heightPx)[0]]
+      heightPx: kind.heightPx[look[kind.heightBy]] || kind.heightPx[Object.keys(kind.heightPx)[0]],
+      temperament: resolveTemperament(ch, kind, catalog)
     };
   }
   for (const s of needArray(script.sets, 'sets')) {

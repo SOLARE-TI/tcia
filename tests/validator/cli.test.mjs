@@ -87,10 +87,10 @@ test('not JSON and wrong format exit 1', (t) => {
   const ra = runNode(VALIDATE, [a]);
   assert.equal(ra.status, 1);
   assert.match(ra.stdout, /^ERROR E_JSON Not valid JSON: /);
-  const b = writeJson(path.join(dir, 'b.tcia.json'), { tcia: 2 });
+  const b = writeJson(path.join(dir, 'b.tcia.json'), { tcia: 3 });
   const rb = runNode(VALIDATE, [b]);
   assert.equal(rb.status, 1);
-  assert.match(rb.stdout, /ERROR E_FORMAT \/tcia: Unsupported format: "tcia" must be 1 \(found 2\)\./);
+  assert.match(rb.stdout, /ERROR E_FORMAT \/tcia: Unsupported format: "tcia" must be 1 or 2 \(found 3\)\./);
   const c = writeJson(path.join(dir, 'c.tcia.json'), []);
   assert.match(runNode(VALIDATE, [c]).stdout, /found an array/);
 });

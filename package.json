@@ -1,8 +1,8 @@
 {
   "name": "tcia",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "TCIA: a Claude Code skill that turns a story idea into an interactive lowpoly animation.",
+  "description": "TCIA: a Claude Code skill that turns a story idea into an interactive cartoon animation.",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22" },

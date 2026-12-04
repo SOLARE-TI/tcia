@@ -1,5 +1,7 @@
 // A16: the schema uses only the keywords of D10.2, and the contract example
 // is valid with no warnings.
+// A81 (0.2 spec, D3): tcia 1 or 2; meta.tone, characters[].temperament and
+// beat.shot are optional catalog ids; the contract example is format 2.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,6 +60,46 @@ test('A16: validate.mjs on the example exits 0 and ends with OK:', () => {
   const r = runNode(VALIDATE, [EXAMPLE]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(lastLine(r.stdout), /^OK:/);
+});
+
+test('A81: tcia is 1 or 2', () => {
+  assert.deepEqual(schema.properties.tcia.enum, [1, 2]);
+  assert.equal('const' in schema.properties.tcia, false);
+});
+
+test('A81: tone, temperament and shot are optional catalog ids', () => {
+  const fields = [
+    [schema.$defs.meta, 'tone'],
+    [schema.$defs.character, 'temperament'],
+    [schema.$defs.beat, 'shot'],
+  ];
+  for (const [def, name] of fields) {
+    assert.equal(def.properties[name].$ref, '#/$defs/catalogId', name);
+    assert.equal(typeof def.properties[name].description, 'string', name);
+    assert.ok(!(def.required || []).includes(name), `${name} is optional`);
+  }
+});
+
+test('A81: the contract example is format 2 (D3 of the 0.2 spec)', () => {
+  const s = example();
+  assert.equal(s.tcia, 2);
+  assert.equal(s.meta.tone, 'comedy');
+  assert.deepEqual(s.characters.map((c) => [c.id, c.temperament]), [['nico', 'energetic'], ['rocky', 'clumsy']]);
+  const jump = s.scenes.find((sc) => sc.id === 'the_jump');
+  assert.equal(jump.cast.find((c) => c.who === 'nico').emotion, 'determined');
+  const brave = s.endings.find((e) => e.id === 'brave').scenes[0];
+  assert.equal(brave.beats[0].action, 'hug');
+  assert.equal(brave.beats[0].shot, 'close');
+});
+
+test('A81: a format 1 script passes the schema too', () => {
+  const s = example();
+  s.tcia = 1;
+  delete s.meta.tone;
+  for (const c of s.characters) delete c.temperament;
+  assert.deepEqual(checkSchema(s, schema), []);
+  s.tcia = 3;
+  assert.deepEqual(checkSchema(s, schema).map((e) => e.message), ['/tcia: must be one of 1, 2.']);
 });
 
 test('checker: $ref recursion through conditions', () => {

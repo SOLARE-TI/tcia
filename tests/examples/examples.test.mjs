@@ -1,5 +1,8 @@
-// A41-A42: the five examples are complete, in the right languages, valid,
+// A41-A42: the examples are complete, in the right languages, valid,
 // and their committed HTML is exactly what the builder produces.
+// A110 (0.2 spec, D13): six examples, three es, two en and one pt;
+// test-flow-max stays in format 1 and the other five are format 2 with the
+// tones of D13.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,8 +36,19 @@ function language(text) {
   return best;
 }
 
-test('A41: exactly 5 example folders, plus rebuild.mjs', () => {
-  assert.equal(slugs.length, 5, slugs.join(', '));
+// D13 of the 0.2 spec: format and tone of each example.
+const FORMATS = {
+  'rulo-salta-la-ciudad': [2, 'comedy'],
+  'rulo-and-the-mountain-race': [2, 'adventure'],
+  'test-people-actions': [2, 'comedy'],
+  'test-animals-places': [2, 'tender'],
+  'test-flow-max': [1, undefined],
+  'lina-se-despide': [2, 'drama'],
+};
+
+test('A41, A110: exactly 6 example folders, plus rebuild.mjs', () => {
+  assert.equal(slugs.length, 6, slugs.join(', '));
+  assert.deepEqual([...slugs].sort(), Object.keys(FORMATS).sort());
   const loose = fs.readdirSync(EXAMPLES, { withFileTypes: true }).filter((d) => !d.isDirectory()).map((d) => d.name);
   assert.deepEqual(loose, ['rebuild.mjs']);
   for (const slug of ['test-people-actions', 'test-animals-places', 'test-flow-max']) assert.ok(slugs.includes(slug), slug);
@@ -55,9 +69,26 @@ test('A41: each folder has its built HTML', () => {
   for (const slug of slugs) assert.ok(fs.existsSync(path.join(EXAMPLES, slug, `${slug}.html`)), `${slug}.html`);
 });
 
-test('A41: languages: two es, two en, one pt with meta.ui; requests in the same language', () => {
+test('A110: test-flow-max is format 1; the other five are format 2 with the D13 tones', () => {
+  for (const [slug, [format, tone]] of Object.entries(FORMATS)) {
+    const s = exampleScript(slug);
+    assert.equal(s.tcia, format, `${slug}: tcia`);
+    assert.equal(s.meta.tone, tone, `${slug}: tone`);
+  }
+});
+
+test('A84, A110: test-flow-max is unchanged since the 0.1 (d34e437)', () => {
+  // Its stats match those of the 0.1 validator (tests/validator/format.test.mjs);
+  // here, no format 2 field sneaked in.
+  const s = exampleScript('test-flow-max');
+  assert.equal(s.tcia, 1);
+  const text = JSON.stringify(s);
+  for (const field of ['"tone"', '"temperament"', '"shot"', '"determined"', '"tender"', '"embarrassed"']) assert.ok(!text.includes(field), field);
+});
+
+test('A41, A110: languages: three es, two en, one pt with meta.ui; requests in the same language', () => {
   const langs = slugs.map((slug) => exampleScript(slug).meta.lang).sort();
-  assert.deepEqual(langs, ['en', 'en', 'es', 'es', 'pt']);
+  assert.deepEqual(langs, ['en', 'en', 'es', 'es', 'es', 'pt']);
   for (const slug of slugs) {
     const meta = exampleScript(slug).meta;
     if (meta.lang === 'pt') assert.ok(meta.ui, `${slug}: meta.ui`);

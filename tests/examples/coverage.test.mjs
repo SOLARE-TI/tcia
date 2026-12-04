@@ -1,6 +1,10 @@
-// A43: the five examples together cover the catalog (D15, as resolved).
+// A43: the examples together cover the catalog (D15, as resolved).
 // A44: stories 1 and 2 have the acrobatics, emotions and hero look of D15.
-// A62 (mechanical part): every scene of every example has a visible gag.
+// A62 (mechanical part): every scene of every comedy or adventure example
+// has a visible gag (0.2 spec, D9: not required with tender and drama).
+// A111 (0.2 spec): the six examples also cover every tone, temperament (each
+// on a person at least once), shot and emotion x intensity.
+// A112 (0.2 spec, D13), countable part: the drama example.
 //
 // How values are counted: effective values (defaults filled in) of what a
 // story shows. Enumerated look attributes count per attribute set and
@@ -13,7 +17,11 @@ import { effectiveLook } from '../../plugins/tcia/skills/tcia/scripts/lib/catalo
 import { catalog, exampleDirs, exampleScript } from '../validator/helpers.mjs';
 
 const TEST_STORIES = ['test-people-actions', 'test-animals-places', 'test-flow-max'];
-const HERO_STORIES = exampleDirs().filter((s) => !TEST_STORIES.includes(s));
+// Listed on purpose: the drama example is a story too, but not a hero story.
+const HERO_STORIES = ['rulo-salta-la-ciudad', 'rulo-and-the-mountain-race'];
+const STORIES = exampleDirs().filter((s) => !TEST_STORIES.includes(s));
+// A format 1 script has no tone: it plays as comedy (0.2 spec, D1).
+const toneOf = (script) => script.meta.tone || 'comedy';
 const ACROBATICS = ['jump.flip', 'jump.backflip', 'jump.spin', 'jump.cartwheel', 'jump.split', 'run.dash'];
 
 function allScenes(script) {
@@ -30,12 +38,17 @@ function usage(script) {
     actionVariant: new Set(), actionRig: new Set(), emotion: new Set(), light: new Set(), base: new Set(),
     kind: new Set(), attribute: new Set(), palette: new Set(), pieceVariant: new Set(), layer: new Set(),
     position: new Set(), item: new Set(), height: new Set(),
+    tone: new Set(), temperament: new Set(), personTemperament: new Set(), shot: new Set(),
   };
+  u.tone.add(toneOf(script));
   const characters = new Map(script.characters.map((c) => [c.id, c]));
   const sets = new Map(script.sets.map((s) => [s.id, s]));
   for (const c of script.characters) {
     const kind = catalog.kinds[c.kind];
     u.kind.add(c.kind);
+    const temperament = c.temperament || kind.temperament;
+    u.temperament.add(temperament);
+    if (kind.rig === 'biped') u.personTemperament.add(temperament);
     const look = effectiveLook(catalog, c);
     for (const [attr, value] of Object.entries(look)) {
       const def = catalog.attributeSets[kind.attributeSet][attr];
@@ -60,6 +73,7 @@ function usage(script) {
     for (const it of scene.items || []) u.item.add(it.item);
     for (const b of scene.beats) {
       if (b.emotion) u.emotion.add(`${b.emotion}.${b.intensity || 2}`);
+      if (b.shot) u.shot.add(b.shot);
       if (b.to) u.position.add(b.to);
       if (!b.action) continue;
       const action = catalog.actions[b.action];
@@ -76,6 +90,8 @@ function expected() {
     actionVariant: [], actionRig: [], emotion: [], light: Object.keys(catalog.lights), base: Object.keys(catalog.bases),
     kind: Object.keys(catalog.kinds), attribute: [], palette: [], pieceVariant: [], layer: Object.keys(catalog.layers),
     position: Object.keys(catalog.positions), item: Object.keys(catalog.items), height: Object.keys(catalog.actions.jump.heights),
+    tone: Object.keys(catalog.tones), temperament: Object.keys(catalog.temperaments),
+    personTemperament: Object.keys(catalog.temperaments), shot: Object.keys(catalog.shots),
   };
   for (const [id, a] of Object.entries(catalog.actions)) {
     for (const v of Object.keys(a.variants)) e.actionVariant.push(`${id}.${v}`);
@@ -113,13 +129,71 @@ function missing(stories) {
   return out;
 }
 
-// A43 (as resolved on 2026-11-25): coverage counts over the five examples
+// A43 (as resolved on 2026-11-25): coverage counts over the examples
 // together. Stories 3-5 alone cannot hold it: 11 person accessories, 7 coat
 // colors and 2 bird sizes need 20 characters, and three stories hold 18.
-test('A43: the five examples together cover the catalog', () => {
-  assert.equal(exampleDirs().length, 5);
+// A111: the same count over the six examples now also asks for the 4 tones,
+// the 6 temperaments (each one on a person too), the 3 shots and the 9
+// emotions at intensities 1, 2 and 3.
+test('A43, A111: the six examples together cover the catalog', () => {
+  assert.equal(exampleDirs().length, 6);
   assert.deepEqual(missing(exampleDirs()), {});
 });
+
+test('A111: the gaps a test can see are the new ids (sanity check of the counter)', () => {
+  const e = expected();
+  assert.equal(e.emotion.length, 27);
+  assert.deepEqual(e.tone, ['comedy', 'adventure', 'tender', 'drama']);
+  assert.equal(e.personTemperament.length, 6);
+  assert.deepEqual(e.shot, ['wide', 'medium', 'close']);
+  const onlyFlow = missing(['test-flow-max']);
+  for (const k of ['tone', 'personTemperament', 'shot']) assert.ok(onlyFlow[k], k);
+  assert.ok(onlyFlow.emotion.includes('tender.3'));
+});
+
+test('A111: test-people-actions alone has the 6 temperaments on people and the 3 shots, one on a reaction beat', () => {
+  const s = exampleScript('test-people-actions');
+  const u = usage(s);
+  assert.deepEqual([...u.personTemperament].sort(), Object.keys(catalog.temperaments).sort());
+  assert.deepEqual([...u.shot].sort(), Object.keys(catalog.shots).sort());
+  assert.ok(allScenes(s).flatMap((sc) => sc.beats).some((b) => !b.action && b.shot), 'a reaction beat with shot');
+  for (const id of Object.keys(catalog.emotions)) for (const i of [1, 2, 3]) assert.ok(u.emotion.has(`${id}.${i}`), `${id}.${i}`);
+});
+
+test('D13: test-animals-places gives temperaments to dogs, cats and the bird (energetic, calm and shy at least)', () => {
+  const s = exampleScript('test-animals-places');
+  const animals = s.characters.filter((c) => catalog.kinds[c.kind].rig !== 'biped');
+  assert.equal(animals.length, s.characters.length);
+  assert.ok(animals.every((c) => c.temperament), 'every animal has an explicit temperament');
+  for (const kind of ['dog', 'cat', 'bird']) assert.ok(animals.some((c) => c.kind === kind && c.temperament), kind);
+  const temperaments = new Set(animals.map((c) => c.temperament));
+  for (const t of ['energetic', 'calm', 'shy']) assert.ok(temperaments.has(t), t);
+});
+
+test('D13: rulo-salta-la-ciudad: Rulo energetic, a grumpy and a proud one in the cast, at least one shot', () => {
+  const s = exampleScript('rulo-salta-la-ciudad');
+  assert.equal(s.characters[0].temperament, 'energetic');
+  const rest = s.characters.slice(1).map((c) => c.temperament);
+  assert.ok(rest.includes('grumpy') && rest.includes('proud'), rest.join(', '));
+  assert.ok(usage(s).shot.size >= 1);
+});
+
+test('D13: rulo-and-the-mountain-race has temperaments and uses determined', () => {
+  const s = exampleScript('rulo-and-the-mountain-race');
+  assert.ok(s.characters.every((c) => c.temperament));
+  assert.ok([...usage(s).emotion].some((k) => k.startsWith('determined.')));
+});
+
+// D15: intensity 3 is rare. In the stories (not the test stories), at most one
+// beat or cast member per scene shows an emotion at intensity 3: with comedy,
+// it is the gag; with the other tones, the peak of the scene.
+for (const slug of STORIES) {
+  test(`D15: ${slug}: at most one intensity 3 per scene`, () => {
+    const crowded = allScenes(exampleScript(slug)).filter((sc) =>
+      [...sc.cast, ...sc.beats].filter((x) => x.emotion && x.intensity === 3).length > 1).map((sc) => sc.id);
+    assert.deepEqual(crowded, []);
+  });
+}
 
 test('A43: story 3 has the 6 person kinds, reactions, together, a stand-up and the 10 items', () => {
   const s = exampleScript('test-people-actions');
@@ -168,6 +242,7 @@ test('A43: story 5 has 27 paths, 4 endings with the 5 condition types and branch
 
 test('A44: two hero stories', () => {
   assert.equal(HERO_STORIES.length, 2);
+  for (const slug of HERO_STORIES) assert.ok(exampleDirs().includes(slug), slug);
   const langs = HERO_STORIES.map((slug) => exampleScript(slug).meta.lang).sort();
   assert.deepEqual(langs, ['en', 'es']);
 });
@@ -226,8 +301,54 @@ function gagOf(scene) {
 }
 
 for (const slug of exampleDirs()) {
-  test(`A62: every scene of ${slug} has a gag`, () => {
-    const without = allScenes(exampleScript(slug)).filter((sc) => gagOf(sc) === null).map((sc) => sc.id);
-    assert.deepEqual(without, []);
-  });
+  const script = exampleScript(slug);
+  const tone = toneOf(script);
+  if (catalog.tones[tone].gagEveryScene) {
+    test(`A62: every scene of ${slug} (${tone}) has a gag`, () => {
+      const without = allScenes(script).filter((sc) => gagOf(sc) === null).map((sc) => sc.id);
+      assert.deepEqual(without, []);
+    });
+  } else {
+    // D9: with tender and drama, a dramatic moment instead: a beat where
+    // someone shows an emotion other than neutral.
+    test(`D9: every scene of ${slug} (${tone}) has a dramatic moment`, () => {
+      const without = allScenes(script).filter((sc) => !sc.beats.some((b) => b.emotion && b.emotion !== 'neutral')).map((sc) => sc.id);
+      assert.deepEqual(without, []);
+    });
+  }
 }
+
+test('D13: the examples use each of the four tones; comedy and adventure require gags, tender and drama do not', () => {
+  const tones = exampleDirs().map((slug) => toneOf(exampleScript(slug)));
+  for (const t of Object.keys(catalog.tones)) assert.ok(tones.includes(t), t);
+  assert.deepEqual(Object.keys(catalog.tones).filter((t) => catalog.tones[t].gagEveryScene), ['comedy', 'adventure']);
+});
+
+// A112, countable part: the new example of D13.
+test('A112: the drama example follows D13', () => {
+  const dramas = exampleDirs().filter((slug) => exampleScript(slug).meta.tone === 'drama');
+  assert.equal(dramas.length, 1);
+  const s = exampleScript(dramas[0]);
+  assert.equal(s.tcia, 2);
+  assert.equal(s.meta.lang, 'es');
+  assert.match(s.meta.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  assert.ok(s.scenes.length >= 3 && s.scenes.length <= 5, `${s.scenes.length} main scenes`);
+  assert.equal(s.decisions.length, 2);
+  assert.equal(s.endings.length, 3);
+  // The cast of the premise.
+  assert.deepEqual(s.characters.map((c) => [c.name, c.kind, c.temperament]), [
+    ['Lina', 'girl', 'shy'], ['Tomás', 'boy', 'energetic'], ['Don Aurelio', 'old_man', 'grumpy'], ['Canela', 'dog', 'calm'],
+  ]);
+  assert.ok(new Set(s.characters.map((c) => c.temperament)).size >= 3);
+  const u = usage(s);
+  for (const e of ['tender', 'embarrassed', 'determined', 'sad']) {
+    for (const i of [1, 2, 3]) assert.ok(u.emotion.has(`${e}.${i}`), `${e}.${i}`);
+  }
+  const closes = allScenes(s).flatMap((sc) => sc.beats).filter((b) => b.shot === 'close');
+  assert.ok(closes.length >= 2, `${closes.length} explicit close shots`);
+  // No violence in the staging: no accusing points, shouts only from the
+  // grumpy keeper, no fall at all.
+  const beats = allScenes(s).flatMap((sc) => sc.beats);
+  assert.ok(!beats.some((b) => b.action === 'fall' || (b.action === 'point' && b.variant === 'accuse')));
+  assert.ok(beats.filter((b) => b.variant === 'shout').every((b) => b.actor === 'aurelio'));
+});

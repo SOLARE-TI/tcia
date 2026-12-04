@@ -1,0 +1,379 @@
+{
+  "tcia": 2,
+  "meta": { "title": "Lina se despide", "slug": "lina-se-despide", "lang": "es", "light": "day", "tone": "drama" },
+  "state": [ { "var": "valor", "initial": 0 } ],
+  "characters": [
+    {
+      "id": "lina",
+      "name": "Lina",
+      "kind": "girl",
+      "temperament": "shy",
+      "look": {
+        "height": "short",
+        "build": "slim",
+        "skin": "tan",
+        "head": "oval",
+        "hair": "braids",
+        "hair_color": "black",
+        "outfit": "hoodie_pants",
+        "top_color": "teal",
+        "bottom_color": "navy",
+        "accessory": "scarf",
+        "accessory_color": "yellow"
+      }
+    },
+    {
+      "id": "tomas",
+      "name": "Tomás",
+      "kind": "boy",
+      "temperament": "energetic",
+      "look": {
+        "height": "medium",
+        "build": "average",
+        "skin": "brown",
+        "head": "circle",
+        "hair": "curly",
+        "hair_color": "black",
+        "outfit": "tee_shorts",
+        "top_color": "red",
+        "bottom_color": "blue",
+        "accessory": "cap",
+        "accessory_color": "orange"
+      }
+    },
+    {
+      "id": "aurelio",
+      "name": "Don Aurelio",
+      "kind": "old_man",
+      "temperament": "grumpy",
+      "look": {
+        "height": "medium",
+        "build": "broad",
+        "skin": "light",
+        "head": "square",
+        "hair": "bald",
+        "hair_color": "gray",
+        "outfit": "jacket_pants",
+        "top_color": "green",
+        "bottom_color": "brown",
+        "accessory": "hat",
+        "accessory_color": "brown"
+      }
+    },
+    {
+      "id": "canela",
+      "name": "Canela",
+      "kind": "dog",
+      "temperament": "calm",
+      "look": { "size": "medium", "coat": "brown", "pattern": "solid", "ears": "floppy", "accessory": "collar", "accessory_color": "red" }
+    }
+  ],
+  "sets": [
+    {
+      "id": "parque",
+      "base": "park",
+      "pieces": [
+        { "piece": "hill", "at": "center_left" },
+        { "piece": "tree", "at": "far_left", "variant": "round" },
+        { "piece": "tree", "at": "far_right", "variant": "tall" },
+        { "piece": "bench", "at": "center_right" },
+        { "piece": "flowers", "at": "center", "color": "yellow" },
+        { "piece": "lamp_post", "at": "right" },
+        { "piece": "cloud", "at": "center", "layer": "sky" }
+      ]
+    },
+    {
+      "id": "calle",
+      "base": "city",
+      "pieces": [
+        { "piece": "building", "at": "far_left", "layer": "far", "variant": "tall", "color": "gray" },
+        { "piece": "house", "at": "center_left", "variant": "two_story", "color": "teal" },
+        { "piece": "lamp_post", "at": "center" },
+        { "piece": "car", "at": "right", "color": "blue" },
+        { "piece": "crate", "at": "far_right" },
+        { "piece": "cloud", "at": "right", "layer": "sky" }
+      ]
+    },
+    {
+      "id": "cuarto_nuevo",
+      "base": "room",
+      "pieces": [
+        { "piece": "window", "at": "center_left" },
+        { "piece": "shelf", "at": "left" },
+        { "piece": "crate", "at": "far_left" },
+        { "piece": "potted_plant", "at": "center" },
+        { "piece": "bed", "at": "right", "color": "yellow" },
+        { "piece": "rug", "at": "center", "color": "purple" }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "la_noticia",
+      "set": "parque",
+      "cast": [
+        { "who": "lina", "at": "center_right", "facing": "left", "posture": "sitting", "emotion": "sad", "intensity": 1 },
+        { "who": "tomas", "at": "offstage_left", "facing": "right" },
+        { "who": "canela", "at": "far_right", "facing": "left" }
+      ],
+      "beats": [
+        { "actor": "tomas", "action": "run", "to": "center_left", "emotion": "happy", "intensity": 2 },
+        { "actor": "tomas", "action": "talk", "target": "lina", "say": "¡Lina! ¿Jugamos a la pelota?" },
+        { "actor": "lina", "action": "talk", "variant": "whisper", "target": "tomas", "say": "Tomás... el sábado me mudo.", "emotion": "sad", "intensity": 2 },
+        { "actor": "tomas", "target": "lina", "emotion": "surprised", "intensity": 2 },
+        { "actor": "tomas", "action": "talk", "target": "lina", "say": "¿Lejos? ¿Muy, muy lejos?", "emotion": "sad", "intensity": 1 },
+        { "actor": "lina", "action": "talk", "target": "tomas", "say": "A otra ciudad. Con mis papás." },
+        { "actor": "canela", "action": "walk", "to": "right" },
+        { "actor": "lina", "action": "think", "say": "¿Cómo les digo adiós a todos?", "emotion": "embarrassed", "intensity": 1 }
+      ]
+    },
+    {
+      "id": "el_cuidador",
+      "set": "parque",
+      "cast": [
+        { "who": "lina", "at": "far_left", "facing": "right" },
+        { "who": "tomas", "at": "left", "facing": "right" },
+        { "who": "aurelio", "at": "center_right", "facing": "left" },
+        { "who": "canela", "at": "right", "facing": "left" }
+      ],
+      "beats": [
+        { "actor": "tomas", "action": "run", "to": "center", "emotion": "happy", "intensity": 1 },
+        { "actor": "aurelio", "action": "talk", "variant": "shout", "target": "tomas", "say": "¡Las flores no se pisan!", "emotion": "angry", "intensity": 2 },
+        { "actor": "tomas", "target": "aurelio", "emotion": "embarrassed", "intensity": 1 },
+        { "actor": "lina", "action": "walk", "to": "center_left", "emotion": "embarrassed", "intensity": 1 },
+        {
+          "actor": "lina",
+          "action": "talk",
+          "variant": "whisper",
+          "target": "aurelio",
+          "say": "Don Aurelio, yo quería decirle...",
+          "emotion": "embarrassed",
+          "intensity": 2
+        },
+        { "actor": "tomas", "action": "talk", "target": "aurelio", "say": "¡Que Lina se muda el sábado!", "emotion": "sad", "intensity": 1 },
+        { "actor": "lina", "target": "tomas", "emotion": "embarrassed", "intensity": 3 },
+        { "actor": "aurelio", "target": "lina", "emotion": "surprised", "intensity": 1 },
+        { "actor": "aurelio", "action": "talk", "target": "lina", "say": "¿Y quién me ayuda a regar los lunes?", "emotion": "sad", "intensity": 1 },
+        { "actor": "aurelio", "action": "think", "say": "Esta niña me va a hacer falta.", "emotion": "tender", "intensity": 1, "shot": "close" }
+      ]
+    },
+    {
+      "id": "la_ultima_tarde",
+      "set": "parque",
+      "light": "sunset",
+      "cast": [
+        { "who": "tomas", "at": "left", "facing": "right" },
+        { "who": "lina", "at": "center_left", "facing": "left" },
+        { "who": "aurelio", "at": "center_right", "facing": "left", "posture": "sitting" },
+        { "who": "canela", "at": "right", "facing": "left" }
+      ],
+      "items": [ { "id": "pelota", "item": "ball", "held_by": "tomas" } ],
+      "beats": [
+        { "actor": "tomas", "action": "give", "variant": "toss", "target": "lina", "say": "¡La última, Lina!", "emotion": "happy", "intensity": 2 },
+        { "actor": "lina", "target": "tomas", "emotion": "sad", "intensity": 1 },
+        { "actor": "lina", "action": "talk", "target": "tomas", "say": "Es mi última tarde en el parque.", "emotion": "sad", "intensity": 2 },
+        { "actor": "tomas", "action": "talk", "target": "lina", "say": "¡Entonces hoy jugamos hasta la noche!", "emotion": "determined", "intensity": 2 },
+        { "actor": "canela", "action": "walk", "to": "center" },
+        { "actor": "lina", "action": "hug", "target": "canela", "emotion": "tender", "intensity": 3, "shot": "close" },
+        { "actor": "aurelio", "action": "talk", "target": "lina", "say": "Canela también te va a extrañar.", "emotion": "tender", "intensity": 2 },
+        { "actor": "lina", "action": "talk", "target": "aurelio", "say": "Y yo a ustedes. Mucho.", "emotion": "tender", "intensity": 1 }
+      ]
+    },
+    {
+      "id": "la_despedida",
+      "set": "calle",
+      "light": "dusk",
+      "cast": [
+        { "who": "tomas", "at": "center_left", "facing": "right" },
+        { "who": "lina", "at": "center", "facing": "right" },
+        { "who": "aurelio", "at": "center_right", "facing": "left" },
+        { "who": "canela", "at": "right", "facing": "left" }
+      ],
+      "items": [ { "id": "flor", "item": "flower", "held_by": "aurelio" } ],
+      "beats": [
+        { "actor": "aurelio", "action": "give", "target": "lina", "say": "Toma. Es de mi jardín. No la pises.", "emotion": "tender", "intensity": 1 },
+        { "actor": "lina", "target": "aurelio", "emotion": "tender", "intensity": 2 },
+        { "actor": "tomas", "action": "talk", "target": "lina", "say": "¿Y ahora con quién juego yo?", "emotion": "sad", "intensity": 3 },
+        { "actor": "lina", "action": "talk", "target": "tomas", "say": "Con todos. Y me escribes, ¿sí?", "emotion": "determined", "intensity": 2, "shot": "medium" },
+        { "actor": "canela", "action": "sit", "emotion": "sad", "intensity": 1 },
+        { "actor": "lina", "action": "think", "say": "¿Cómo me despido de verdad?", "emotion": "sad", "intensity": 1 }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "antes",
+      "after": "la_noticia",
+      "options": [
+        {
+          "id": "ensayar",
+          "label": "Ensayar la despedida",
+          "effects": [ { "var": "valor", "add": 1 } ],
+          "scenes": [
+            {
+              "id": "el_ensayo",
+              "set": "parque",
+              "cast": [
+                { "who": "lina", "at": "center", "facing": "right", "emotion": "embarrassed", "intensity": 1 },
+                { "who": "canela", "at": "center_right", "facing": "left" }
+              ],
+              "beats": [
+                { "actor": "lina", "action": "talk", "target": "canela", "say": "Don Aurelio, yo... este...", "emotion": "embarrassed", "intensity": 2 },
+                { "actor": "canela", "target": "lina", "emotion": "tender", "intensity": 1 },
+                { "actor": "lina", "action": "talk", "target": "canela", "say": "Tomás, me voy... No, así no.", "emotion": "sad", "intensity": 1 },
+                { "actor": "lina", "action": "walk", "to": "left" },
+                { "actor": "lina", "action": "walk", "to": "center", "emotion": "determined", "intensity": 1 },
+                { "actor": "lina", "action": "talk", "target": "canela", "say": "¡Mañana se lo digo a todos!", "emotion": "determined", "intensity": 3 },
+                { "actor": "canela", "action": "jump", "height": "low", "emotion": "happy", "intensity": 1 }
+              ]
+            }
+          ],
+          "rejoin": "el_cuidador"
+        },
+        { "id": "callar", "label": "Callar un día más", "rejoin": "el_cuidador" }
+      ]
+    },
+    {
+      "id": "despedida",
+      "after": "la_despedida",
+      "options": [
+        {
+          "id": "abrazo",
+          "label": "Un abrazo de despedida",
+          "scenes": [
+            {
+              "id": "el_abrazo",
+              "set": "calle",
+              "light": "dusk",
+              "cast": [
+                { "who": "tomas", "at": "center_left", "facing": "right" },
+                { "who": "lina", "at": "center", "facing": "left" },
+                { "who": "aurelio", "at": "center_right", "facing": "left" },
+                { "who": "canela", "at": "right", "facing": "left" }
+              ],
+              "beats": [
+                { "actor": "lina", "action": "hug", "target": "tomas", "emotion": "tender", "intensity": 2 },
+                { "actor": "tomas", "action": "talk", "target": "lina", "say": "¡No te olvides de mí, eh!", "emotion": "sad", "intensity": 2 },
+                { "actor": "lina", "action": "hug", "target": "aurelio", "emotion": "tender", "intensity": 1 },
+                { "actor": "aurelio", "target": "lina", "emotion": "embarrassed", "intensity": 2 },
+                { "actor": "aurelio", "action": "talk", "target": "lina", "say": "Bueno, bueno. Ya. Ve con cuidado.", "emotion": "tender", "intensity": 1 }
+              ]
+            }
+          ],
+          "rejoin": "@endings"
+        },
+        { "id": "carta", "label": "Dejarles una carta", "rejoin": "@endings" },
+        {
+          "id": "promesa",
+          "label": "Prometer que volverá",
+          "scenes": [
+            {
+              "id": "la_promesa",
+              "set": "calle",
+              "light": "dusk",
+              "cast": [
+                { "who": "tomas", "at": "center_left", "facing": "right" },
+                { "who": "lina", "at": "center", "facing": "left" },
+                { "who": "aurelio", "at": "center_right", "facing": "left" }
+              ],
+              "beats": [
+                { "actor": "lina", "action": "talk", "target": "tomas", "say": "Vuelvo en vacaciones. ¡Lo prometo!", "emotion": "determined", "intensity": 2 },
+                { "actor": "tomas", "action": "jump", "height": "high", "emotion": "happy", "intensity": 2 },
+                { "actor": "aurelio", "action": "talk", "target": "lina", "say": "Te guardo la banca. Y las flores.", "emotion": "tender", "intensity": 1 }
+              ]
+            }
+          ],
+          "rejoin": "@endings"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "verano",
+      "title": "De vuelta en verano",
+      "when": {
+        "all": [
+          { "var": "valor", "op": ">=", "value": 1 },
+          { "choice": "despedida", "is": "promesa" }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "fin_verano",
+          "set": "parque",
+          "cast": [
+            { "who": "lina", "at": "offstage_left", "facing": "right" },
+            { "who": "tomas", "at": "center", "facing": "left" },
+            { "who": "aurelio", "at": "center_right", "facing": "left", "posture": "sitting" },
+            { "who": "canela", "at": "right", "facing": "left" }
+          ],
+          "beats": [
+            { "actor": "lina", "action": "run", "to": "left", "emotion": "happy", "intensity": 2 },
+            { "actor": "tomas", "target": "lina", "emotion": "surprised", "intensity": 2 },
+            { "actor": "tomas", "action": "run", "to": "center_left" },
+            { "actor": "tomas", "action": "hug", "target": "lina", "emotion": "happy", "intensity": 3, "shot": "close" },
+            { "actor": "aurelio", "action": "talk", "target": "lina", "say": "Llegas tarde. Las flores te esperaban.", "emotion": "tender", "intensity": 2 },
+            { "actor": "lina", "action": "talk", "target": "aurelio", "say": "¡Y yo los extrañé a todos!", "emotion": "happy", "intensity": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cartas",
+      "title": "Cartas de ida y vuelta",
+      "when": { "choice": "despedida", "is": "carta" },
+      "scenes": [
+        {
+          "id": "fin_cartas",
+          "set": "cuarto_nuevo",
+          "light": "indoor",
+          "cast": [ { "who": "lina", "at": "center_left", "facing": "right" } ],
+          "items": [ { "id": "carta_tomas", "item": "letter", "held_by": "lina" } ],
+          "beats": [
+            { "actor": "lina", "action": "think", "say": "«Querida Lina: Canela te busca en la banca.»", "emotion": "sad", "intensity": 1 },
+            { "actor": "lina", "action": "think", "say": "«Don Aurelio ya no grita. Casi.»", "emotion": "happy", "intensity": 1 },
+            { "actor": "lina", "action": "walk", "to": "right" },
+            { "actor": "lina", "action": "sit" },
+            { "actor": "lina", "action": "talk", "say": "Mañana les escribo yo.", "emotion": "determined", "intensity": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banca",
+      "title": "La banca de Lina",
+      "scenes": [
+        {
+          "id": "fin_banca",
+          "set": "parque",
+          "light": "sunset",
+          "cast": [
+            { "who": "tomas", "at": "center", "facing": "right" },
+            { "who": "aurelio", "at": "center_right", "facing": "left", "posture": "sitting" },
+            { "who": "canela", "at": "right", "facing": "left" }
+          ],
+          "beats": [
+            { "actor": "tomas", "action": "sit" },
+            { "actor": "tomas", "action": "talk", "target": "aurelio", "say": "Ya se fue, ¿no?", "emotion": "sad", "intensity": 2 },
+            { "actor": "aurelio", "action": "talk", "target": "tomas", "say": "Las despedidas no son para siempre.", "emotion": "tender", "intensity": 1 },
+            { "actor": "canela", "target": "tomas", "emotion": "tender", "intensity": 1 },
+            { "actor": "tomas", "action": "talk", "target": "aurelio", "say": "¿Le escribimos una carta?", "emotion": "determined", "intensity": 1 },
+            { "actor": "aurelio", "action": "talk", "target": "tomas", "say": "Yo dicto. Tú escribes.", "emotion": "happy", "intensity": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": {
+    "approximations": [],
+    "invented": [
+      "The looks of the four characters",
+      "Decision antes (rehearse the goodbye or keep quiet one more day) and decision despedida (a goodbye hug, a letter, a promise to come back), with their labels",
+      "Branch scenes el_ensayo, el_abrazo and la_promesa",
+      "Endings verano, cartas and banca",
+      "Don Aurelio's sunflowers and the flower he gives Lina"
+    ],
+    "comment": "Example 6 of TCIA 0.2.0 (format 2, tone drama): an original farewell story requested in Spanish. Restrained acting, intensity 3 at most once per scene, endings bittersweet or hopeful."
+  }
+}

@@ -1,12 +1,14 @@
 // A27-A31: the builder (D11) and the injection (D12), with the real
 // assets/engine.html and with fake engines from fixtures/ through --engine.
+// A84-A85 (0.2 spec, D12): the engine lists the formats it reads
+// (tcia-format "1 2"); format 1 scripts still build.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inject, scriptJson, countPlaceholders, engineFormat } from '../../plugins/tcia/skills/tcia/scripts/lib/inject.mjs';
+import { inject, scriptJson, countPlaceholders, engineFormat, engineFormats } from '../../plugins/tcia/skills/tcia/scripts/lib/inject.mjs';
 import {
   BUILD, EXAMPLE, ENGINE, example, readJson, tempDir, writeJson, runNode,
 } from '../validator/helpers.mjs';
@@ -14,6 +16,8 @@ import {
 const FIX = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const ENGINE_OK = path.join(FIX, 'engine-ok.html');
 const TRICKY = path.join(FIX, 'tricky.tcia.json');
+// The contract example as it was in the 0.1 (format 1).
+const FORMAT_1 = fileURLToPath(new URL('../validator/fixtures/good/contract-example-format-1.tcia.json', import.meta.url));
 
 function scriptBlock(html) {
   const m = /<script type="application\/json" id="tcia-script">([\s\S]*?)<\/script>/.exec(html);
@@ -29,9 +33,9 @@ function assertOffline(html) {
   for (const h of http) assert.equal(h, 'http://www.w3.org/2000/svg', `unexpected ${h}`);
 }
 
-function buildExample(t, extra = []) {
+function buildExample(t, extra = [], script = EXAMPLE) {
   const out = path.join(tempDir(t), 'out');
-  const r = runNode(BUILD, [EXAMPLE, '--out', out, ...extra]);
+  const r = runNode(BUILD, [script, '--out', out, ...extra]);
   return { r, out };
 }
 
@@ -96,15 +100,66 @@ test('A29: building twice gives identical bytes', (t) => {
 for (const [file, code, message] of [
   ['engine-no-slot.html', 'E_ENGINE_TEMPLATE', 'Engine template must contain the script placeholder exactly once (found 0).'],
   ['engine-two-slots.html', 'E_ENGINE_TEMPLATE', 'Engine template must contain the script placeholder exactly once (found 2).'],
-  ['engine-format-2.html', 'E_ENGINE_FORMAT', 'Engine supports format 2; the script is format 1.'],
+  ['engine-format-3.html', 'E_ENGINE_FORMAT', 'Engine supports formats 3; the script is format 1.'],
 ]) {
-  test(`A30: ${file} -> ${code}, nothing written`, (t) => {
-    const { r, out } = buildExample(t, ['--engine', path.join(FIX, file)]);
+  test(`A30, A85: ${file} -> ${code}, nothing written`, (t) => {
+    const { r, out } = buildExample(t, ['--engine', path.join(FIX, file)], FORMAT_1);
     assert.equal(r.status, 1);
     assert.equal(r.stdout, `ERROR ${code} ${message}\nFAIL: 1 error, 0 warnings.\n`);
     assert.equal(fs.existsSync(out), false);
   });
 }
+
+test('A85: an engine that reads only format 1 refuses a format 2 script; the list is printed with commas', (t) => {
+  const dir = tempDir(t);
+  const fake = fs.readFileSync(ENGINE_OK, 'utf8');
+  const only1 = path.join(dir, 'engine-1.html');
+  fs.writeFileSync(only1, fake.replace('content="1 2"', 'content="1"'));
+  const many = path.join(dir, 'engine-3-4.html');
+  fs.writeFileSync(many, fake.replace('content="1 2"', 'content="3  4"'));
+  const none = path.join(dir, 'engine-none.html');
+  fs.writeFileSync(none, fake.replace(/<meta name="tcia-format"[^>]*>\n/, ''));
+  const out = path.join(dir, 'out');
+  for (const [engine, message] of [
+    [only1, 'Engine supports formats 1; the script is format 2.'],
+    [many, 'Engine supports formats 3, 4; the script is format 2.'],
+    [none, 'Engine supports formats unknown; the script is format 2.'],
+  ]) {
+    const r = runNode(BUILD, [EXAMPLE, '--out', out, '--engine', engine]);
+    assert.equal(r.status, 1);
+    assert.equal(r.stdout, `ERROR E_ENGINE_FORMAT ${message}\nFAIL: 1 error, 0 warnings.\n`);
+    assert.equal(fs.existsSync(out), false);
+  }
+  const j = runNode(BUILD, [EXAMPLE, '--out', out, '--engine', only1, '--json']);
+  assert.equal(j.status, 1);
+  assert.equal(JSON.parse(j.stdout).errors[0].code, 'E_ENGINE_FORMAT');
+});
+
+test('A84: a format 1 script builds with an engine that reads formats 1 and 2 (fake engine)', (t) => {
+  const { r, out } = buildExample(t, ['--engine', ENGINE_OK], FORMAT_1);
+  assert.equal(r.status, 0, r.stdout);
+  const html = fs.readFileSync(path.join(out, 'nico-and-the-ramp.html'), 'utf8');
+  assert.deepEqual(JSON.parse(scriptBlock(html)), readJson(FORMAT_1));
+});
+
+test('A84: a format 1 script builds with the real engine', (t) => {
+  const { r, out } = buildExample(t, [], FORMAT_1);
+  assert.equal(r.status, 0, r.stdout);
+  assert.ok(fs.existsSync(path.join(out, 'nico-and-the-ramp.html')));
+});
+
+test('A85: the real engine declares formats 1 2 and engine 0.2.0', () => {
+  const html = fs.readFileSync(ENGINE, 'utf8');
+  assert.deepEqual(engineFormats(html), ['1', '2']);
+  assert.ok(html.includes('<meta name="tcia-format" content="1 2">'));
+  assert.ok(html.includes('<meta name="tcia-engine" content="0.2.0">'));
+});
+
+test('A85: the engine template declares formats 1 2 and engine 0.2.0', () => {
+  const template = fs.readFileSync(fileURLToPath(new URL('../../engine/template.html', import.meta.url)), 'utf8');
+  assert.ok(template.includes('<meta name="tcia-format" content="1 2">'));
+  assert.ok(template.includes('<meta name="tcia-engine" content="0.2.0">'));
+});
 
 test('A31: the built HTML asks nothing from the network (fake engine)', (t) => {
   const { r, out } = buildExample(t, ['--engine', ENGINE_OK]);
@@ -118,7 +173,6 @@ test('A31: the built HTML asks nothing from the network (real engine)', (t) => {
   const html = fs.readFileSync(path.join(out, 'nico-and-the-ramp.html'), 'utf8');
   assertOffline(html);
   assert.deepEqual(JSON.parse(scriptBlock(html)), example());
-  assert.equal(engineFormat(fs.readFileSync(ENGINE, 'utf8')), '1');
 });
 
 test('--json success object', (t) => {
@@ -179,4 +233,7 @@ test('inject(): one placeholder, replaced by a function', () => {
   assert.equal(scriptJson({ t: '<a>&\u2028\u2029' }), '{"t":"\\u003ca\\u003e\\u0026\\u2028\\u2029"}');
   assert.equal(engineFormat('<meta name="tcia-format" content="1">'), '1');
   assert.equal(engineFormat('<html></html>'), null);
+  assert.deepEqual(engineFormats('<meta name="tcia-format" content="1 2">'), ['1', '2']);
+  assert.deepEqual(engineFormats('<meta name="tcia-format" content=" 2 ">'), ['2']);
+  assert.deepEqual(engineFormats('<html></html>'), []);
 });

@@ -1,10 +1,22 @@
+// A36 and A59 of the 0.1 spec; A81 and A84 of the 0.2 spec: the engine's
+// durations match D9 for the contract example (format 2) and for the contract
+// example as it was in the 0.1 (format 1); tone, temperament and shot never
+// change a duration (D1).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { prepare, outcomes, sceneSeconds, EMOTION_DELAY } from '../../engine/src/core.mjs';
-import { loadCatalog, loadExample } from './helpers/load.mjs';
+import { REPO, loadCatalog, loadExample, readJson } from './helpers/load.mjs';
 
 const catalog = loadCatalog();
 const near = (a, b) => Math.abs(a - b) <= 0.01;
+const FORMAT_1_EXAMPLE = path.join(REPO, 'tests', 'validator', 'fixtures', 'good', 'contract-example-format-1.tcia.json');
+const D9_OUTCOMES = [
+  [{ d1: 'flip', d2: 'again' }, 'legend', 22.815],
+  [{ d1: 'flip', d2: 'rest' }, 'brave', 22.855],
+  [{ d1: 'safe', d2: 'again' }, 'brave', 16.855],
+  [{ d1: 'safe', d2: 'rest' }, 'buddies', 20.785]
+];
 
 test('scene durations of the contract example match D9', () => {
   const story = prepare(loadExample(), catalog);
@@ -27,6 +39,35 @@ test('outcomes of the contract example match D9 (A36), in story order', () => {
     assert.equal(got[i].ending, ending);
     assert.ok(near(got[i].seconds, seconds), got[i].seconds + ' vs ' + seconds);
   });
+});
+
+test('A84: the 0.1 contract example (format 1) gives the same outcomes', () => {
+  const script = readJson(FORMAT_1_EXAMPLE);
+  assert.equal(script.tcia, 1);
+  const got = outcomes(prepare(script, catalog));
+  assert.equal(got.length, 4);
+  D9_OUTCOMES.forEach(([choices, ending, seconds], i) => {
+    assert.deepEqual(got[i].choices, choices);
+    assert.equal(got[i].ending, ending);
+    assert.ok(near(got[i].seconds, seconds), got[i].seconds + ' vs ' + seconds);
+  });
+});
+
+test('D1: tone, temperament and shot do not change durations', () => {
+  const want = outcomes(prepare(loadExample(), catalog)).map((o) => o.seconds);
+  const temperaments = Object.keys(catalog.temperaments);
+  const shots = Object.keys(catalog.shots);
+  for (const tone of Object.keys(catalog.tones)) {
+    const s = loadExample();
+    s.meta.tone = tone;
+    s.characters.forEach((c, i) => { c.temperament = temperaments[(i + tone.length) % temperaments.length]; });
+    let k = 0;
+    for (const scene of [...s.scenes, ...s.decisions.flatMap((d) => d.options.flatMap((o) => o.scenes || [])), ...s.endings.flatMap((e) => e.scenes)]) {
+      for (const b of scene.beats) { if (b.together) delete b.shot; else b.shot = shots[k++ % shots.length]; }
+    }
+    const got = outcomes(prepare(s, catalog)).map((o) => o.seconds);
+    got.forEach((x, i) => assert.ok(near(x, want[i]), tone + ' outcome ' + i + ': ' + x + ' vs ' + want[i]));
+  }
 });
 
 test('the pause before a reaction lives inside the beat (A59): durations do not move', () => {

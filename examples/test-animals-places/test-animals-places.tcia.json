@@ -1,18 +1,19 @@
 {
-  "tcia": 1,
+  "tcia": 2,
   "meta": {
     "title": "Paws, Claws and One Loud Bird",
     "slug": "test-animals-places",
     "lang": "en",
-    "light": "day"
+    "light": "day",
+    "tone": "tender"
   },
   "characters": [
-    { "id": "mango", "name": "Mango", "kind": "dog", "look": { "size": "small", "coat": "tan", "pattern": "solid", "ears": "floppy", "accessory": "none" } },
-    { "id": "domino", "name": "Domino", "kind": "dog", "look": { "size": "medium", "coat": "white", "pattern": "spots", "ears": "pointy", "accessory": "collar", "accessory_color": "blue" } },
-    { "id": "pudding", "name": "Pudding", "kind": "dog", "look": { "size": "large", "coat": "brown", "pattern": "solid", "ears": "floppy", "accessory": "bandana", "accessory_color": "orange" } },
-    { "id": "tofu", "name": "Tofu", "kind": "cat", "look": { "size": "small", "coat": "orange", "pattern": "stripes", "accessory": "collar", "accessory_color": "purple" } },
-    { "id": "smudge", "name": "Smudge", "kind": "cat", "look": { "size": "medium", "coat": "black", "pattern": "solid", "accessory": "none" } },
-    { "id": "kiki", "name": "Kiki", "kind": "bird", "look": { "size": "small", "plumage": "yellow" } }
+    { "id": "mango", "name": "Mango", "kind": "dog", "temperament": "energetic", "look": { "size": "small", "coat": "tan", "pattern": "solid", "ears": "floppy", "accessory": "none" } },
+    { "id": "domino", "name": "Domino", "kind": "dog", "temperament": "proud", "look": { "size": "medium", "coat": "white", "pattern": "spots", "ears": "pointy", "accessory": "collar", "accessory_color": "blue" } },
+    { "id": "pudding", "name": "Pudding", "kind": "dog", "temperament": "clumsy", "look": { "size": "large", "coat": "brown", "pattern": "solid", "ears": "floppy", "accessory": "bandana", "accessory_color": "orange" } },
+    { "id": "tofu", "name": "Tofu", "kind": "cat", "temperament": "shy", "look": { "size": "small", "coat": "orange", "pattern": "stripes", "accessory": "collar", "accessory_color": "purple" } },
+    { "id": "smudge", "name": "Smudge", "kind": "cat", "temperament": "calm", "look": { "size": "medium", "coat": "black", "pattern": "solid", "accessory": "none" } },
+    { "id": "kiki", "name": "Kiki", "kind": "bird", "temperament": "energetic", "look": { "size": "small", "plumage": "yellow" } }
   ],
   "sets": [
     {
@@ -137,7 +138,7 @@
         { "actor": "kiki", "action": "talk", "target": "domino", "say": "Tweet tweet!" },
         { "actor": "domino", "action": "wave", "target": "kiki" },
         { "actor": "kiki", "action": "wave", "variant": "big", "target": "domino" },
-        { "actor": "mango", "target": "kiki", "emotion": "surprised", "intensity": 3 }
+        { "actor": "mango", "target": "kiki", "emotion": "tender", "intensity": 2 }
       ]
     },
     {
@@ -153,9 +154,9 @@
         { "actor": "kiki", "action": "run", "to": "far_right" },
         { "actor": "smudge", "action": "jump", "variant": "flip", "emotion": "happy", "intensity": 2 },
         { "actor": "kiki", "action": "jump", "variant": "backflip" },
-        { "actor": "tofu", "action": "point", "target": "kiki", "say": "Mrrow!" },
+        { "actor": "tofu", "action": "point", "target": "kiki", "say": "Tag! You're it!" },
         { "actor": "kiki", "action": "point", "target": "far_left", "say": "Look, a squirrel!" },
-        { "actor": "tofu", "target": "kiki", "emotion": "angry", "intensity": 3 }
+        { "actor": "tofu", "target": "kiki", "emotion": "embarrassed", "intensity": 2 }
       ]
     },
     {
@@ -179,8 +180,8 @@
         { "actor": "tofu", "action": "sit" },
         { "actor": "kiki", "action": "sit" },
         { "actor": "pudding", "action": "think", "say": "Wait. Where is my ball?", "emotion": "surprised", "intensity": 2 },
-        { "actor": "kiki", "action": "think", "say": "Mine now." },
-        { "actor": "pudding", "target": "kiki", "emotion": "surprised", "intensity": 3 }
+        { "actor": "kiki", "action": "think", "say": "I'll keep it safe for you.", "emotion": "tender", "intensity": 1 },
+        { "actor": "pudding", "target": "kiki", "emotion": "tender", "intensity": 3 }
       ]
     },
     {
@@ -192,11 +193,11 @@
         { "who": "kiki", "at": "center_right", "facing": "left" }
       ],
       "beats": [
-        { "actor": "pudding", "action": "hug", "target": "kiki" },
+        { "actor": "pudding", "action": "hug", "target": "kiki", "emotion": "tender", "intensity": 1 },
         { "actor": "kiki", "action": "hug", "target": "pudding" },
         { "actor": "domino", "action": "fall", "variant": "trip", "emotion": "surprised", "intensity": 2 },
         { "actor": "kiki", "action": "fall", "variant": "slip", "emotion": "scared", "intensity": 2 },
-        { "actor": "pudding", "target": "domino", "emotion": "happy", "intensity": 3 }
+        { "actor": "pudding", "target": "domino", "emotion": "scared", "intensity": 1 }
       ]
     },
     {
@@ -212,7 +213,7 @@
         { "actor": "smudge", "action": "walk", "variant": "sneak", "to": "right" },
         { "actor": "mango", "action": "run", "to": "center_left" },
         { "actor": "kiki", "action": "run", "variant": "dash", "to": "offstage_left" },
-        { "actor": "smudge", "action": "jump", "variant": "spin", "emotion": "surprised", "intensity": 3 },
+        { "actor": "smudge", "action": "jump", "variant": "spin", "emotion": "surprised", "intensity": 2 },
         { "actor": "mango", "action": "walk", "variant": "strut", "to": "offstage_left" }
       ]
     },
@@ -226,10 +227,10 @@
         { "who": "domino", "at": "right", "facing": "left" }
       ],
       "beats": [
-        { "actor": "domino", "action": "walk", "variant": "stomp", "to": "center_right", "emotion": "angry", "intensity": 2 },
+        { "actor": "domino", "action": "walk", "variant": "stomp", "to": "center_right", "emotion": "determined", "intensity": 2 },
         { "actor": "tofu", "action": "jump", "variant": "cartwheel", "to": "center_left" },
         { "actor": "pudding", "action": "talk", "variant": "shout", "say": "WOOF!", "emotion": "happy", "intensity": 3 },
-        { "actor": "tofu", "action": "fall", "variant": "faint", "emotion": "scared", "intensity": 3 }
+        { "actor": "tofu", "action": "fall", "variant": "faint", "emotion": "scared", "intensity": 2 }
       ]
     },
     {
@@ -249,7 +250,7 @@
         { "actor": "smudge", "action": "talk", "variant": "whisper", "target": "mango", "say": "Psst. The cup." },
         { "actor": "mango", "action": "pick_up", "variant": "snatch", "item": "cup" },
         { "actor": "kiki", "target": "mango", "emotion": "surprised", "intensity": 2 },
-        { "actor": "mango", "action": "run", "variant": "panic", "to": "far_left", "emotion": "scared", "intensity": 1 }
+        { "actor": "mango", "action": "run", "variant": "panic", "to": "far_left", "emotion": "embarrassed", "intensity": 2 }
       ]
     },
     {
@@ -265,7 +266,7 @@
       "beats": [
         { "actor": "kiki", "action": "jump", "variant": "cartwheel", "to": "right" },
         { "actor": "smudge", "action": "jump", "variant": "split", "together": true },
-        { "actor": "tofu", "action": "point", "variant": "up", "say": "Ta-daa!" },
+        { "actor": "tofu", "action": "point", "variant": "up", "say": "Ta-daa!", "emotion": "embarrassed", "intensity": 1 },
         { "actor": "domino", "action": "sit", "variant": "flop", "emotion": "happy", "intensity": 2 }
       ]
     }
@@ -341,8 +342,8 @@
             { "who": "kiki", "at": "center", "facing": "left" }
           ],
           "beats": [
-            { "actor": "kiki", "target": "mango", "emotion": "scared", "intensity": 3 },
-            { "actor": "mango", "action": "run", "variant": "dash", "to": "center_left", "say": "Zoom zoom!" },
+            { "actor": "kiki", "target": "mango", "emotion": "surprised", "intensity": 2 },
+            { "actor": "mango", "action": "run", "variant": "dash", "to": "center_left", "say": "Zoom zoom!", "emotion": "happy", "intensity": 3 },
             { "actor": "kiki", "action": "run", "variant": "panic", "to": "offstage_right" }
           ]
         }
@@ -378,6 +379,6 @@
       "Everything beyond the cast list: this is a coverage story for tests",
       "Decisions snack and encore; branch scene dig; three endings"
     ],
-    "comment": "Test story 4 of TCIA 0.1.0: dog, cat and bird with every attribute value, the 8 bases, the 4 lights, the 34 pieces with every variant and layer, and the 9 positions with entries and exits."
+    "comment": "Test story 4 of TCIA 0.2.0 (format 2, tone tender): the temperaments energetic, proud, clumsy, shy and calm on animals; dog, cat and bird with every attribute value, the 8 bases, the 4 lights, the 34 pieces with every variant and layer, and the 9 positions with entries and exits."
   }
 }

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, evalCondition, wrapText, readSeconds, keyToOption, FORMAT } from '../../engine/src/core.mjs';
+import { prepare, evalCondition, wrapText, readSeconds, keyToOption, FORMATS } from '../../engine/src/core.mjs';
 import { loadCatalog, loadExample } from './helpers/load.mjs';
 
 const catalog = loadCatalog();
 
-test('FORMAT is 1', () => { assert.equal(FORMAT, 1); });
+test('FORMATS are 1 and 2', () => { assert.deepEqual(FORMATS, [1, 2]); });
 
 test('prepare fills look defaults: kind defaults first, then the attribute set', () => {
   const s = loadExample();

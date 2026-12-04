@@ -1,10 +1,11 @@
 {
-  "tcia": 1,
+  "tcia": 2,
   "meta": {
     "title": "Nico and the Ramp",
     "slug": "nico-and-the-ramp",
     "lang": "en",
-    "light": "day"
+    "light": "day",
+    "tone": "comedy"
   },
   "state": [
     {
@@ -17,6 +18,7 @@
       "id": "nico",
       "name": "Nico",
       "kind": "boy",
+      "temperament": "energetic",
       "look": {
         "height": "medium",
         "build": "slim",
@@ -35,6 +37,7 @@
       "id": "rocky",
       "name": "Rocky",
       "kind": "dog",
+      "temperament": "clumsy",
       "look": {
         "size": "medium",
         "coat": "cream",
@@ -105,7 +108,8 @@
         {
           "actor": "rocky",
           "emotion": "happy",
-          "say": "Woof!"
+          "say": "Woof!",
+          "shot": "close"
         },
         {
           "actor": "rocky",
@@ -127,7 +131,7 @@
           "who": "nico",
           "at": "left",
           "facing": "right",
-          "emotion": "happy"
+          "emotion": "determined"
         },
         {
           "who": "rocky",
@@ -333,7 +337,8 @@
               "action": "hug",
               "target": "rocky",
               "emotion": "happy",
-              "intensity": 3
+              "intensity": 3,
+              "shot": "close"
             }
           ]
         }
@@ -398,6 +403,6 @@
       "Branch scene flip_practice (option d1.flip)",
       "Endings legend, brave and buddies"
     ],
-    "comment": "Smallest script that exercises every part of format 1. Contract file: keep it valid."
+    "comment": "Smallest script that exercises every part of format 2. Contract file: keep it valid."
   }
 }

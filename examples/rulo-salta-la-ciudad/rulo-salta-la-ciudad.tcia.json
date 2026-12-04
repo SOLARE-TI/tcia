@@ -1,10 +1,11 @@
 {
-  "tcia": 1,
+  "tcia": 2,
   "meta": {
     "title": "Rulo y el Salto de Oro",
     "slug": "rulo-salta-la-ciudad",
     "lang": "es",
-    "light": "day"
+    "light": "day",
+    "tone": "comedy"
   },
   "state": [
     { "var": "valor", "initial": 0 }
@@ -14,6 +15,7 @@
       "id": "rulo",
       "name": "Rulo",
       "kind": "boy",
+      "temperament": "energetic",
       "look": {
         "height": "medium",
         "build": "slim",
@@ -32,6 +34,7 @@
       "id": "maite",
       "name": "Maite",
       "kind": "girl",
+      "temperament": "calm",
       "look": {
         "height": "tall",
         "skin": "tan",
@@ -49,6 +52,7 @@
       "id": "chema",
       "name": "Don Chema",
       "kind": "man",
+      "temperament": "grumpy",
       "look": {
         "build": "broad",
         "skin": "light",
@@ -66,6 +70,7 @@
       "id": "fina",
       "name": "Abuela Fina",
       "kind": "old_woman",
+      "temperament": "proud",
       "look": {
         "height": "short",
         "skin": "tan",
@@ -82,6 +87,7 @@
       "id": "tornillo",
       "name": "Tornillo",
       "kind": "dog",
+      "temperament": "energetic",
       "look": {
         "size": "medium",
         "coat": "gray",
@@ -144,11 +150,11 @@
       ],
       "beats": [
         { "actor": "rulo", "action": "walk", "variant": "strut", "to": "center", "emotion": "happy", "intensity": 2 },
-        { "actor": "rulo", "action": "talk", "variant": "shout", "target": "maite", "say": "¡Hoy gano el Salto de Oro!", "emotion": "happy", "intensity": 3 },
+        { "actor": "rulo", "action": "talk", "variant": "shout", "target": "maite", "say": "¡Hoy gano el Salto de Oro!", "emotion": "happy", "intensity": 2 },
         { "actor": "maite", "action": "think", "say": "¿Y si se vuelve a caer?", "emotion": "scared", "intensity": 2 },
         { "actor": "tornillo", "action": "jump", "height": "high", "emotion": "happy", "intensity": 3, "together": true },
         { "actor": "maite", "action": "talk", "target": "rulo", "say": "Primero calienta, ¿sí?", "emotion": "neutral" },
-        { "actor": "rulo", "action": "point", "variant": "up", "say": "¡Calentar es para tortugas!" }
+        { "actor": "rulo", "action": "point", "variant": "up", "say": "¡Calentar es para tortugas!", "emotion": "determined", "intensity": 2 }
       ]
     },
     {
@@ -165,11 +171,11 @@
       "beats": [
         { "actor": "rulo", "action": "run", "variant": "dash", "to": "center_left", "emotion": "happy", "intensity": 2 },
         { "actor": "tornillo", "action": "run", "to": "left", "together": true },
-        { "actor": "rulo", "action": "jump", "variant": "cartwheel", "to": "center_right", "emotion": "happy", "intensity": 3, "say": "¡Abran paso!" },
-        { "actor": "chema", "target": "rulo", "emotion": "surprised", "intensity": 3 },
+        { "actor": "rulo", "action": "jump", "variant": "cartwheel", "to": "center_right", "emotion": "happy", "intensity": 2, "say": "¡Abran paso!" },
+        { "actor": "chema", "target": "rulo", "emotion": "surprised", "intensity": 3, "shot": "close" },
         { "actor": "rulo", "action": "fall", "variant": "trip", "emotion": "surprised", "intensity": 2 },
-        { "actor": "chema", "action": "talk", "variant": "shout", "target": "rulo", "say": "¡Cuidado con mi torta!", "emotion": "angry", "intensity": 3 },
-        { "actor": "rulo", "action": "talk", "target": "chema", "say": "¡Perdón, don Chema!", "emotion": "scared", "intensity": 1 },
+        { "actor": "chema", "action": "talk", "variant": "shout", "target": "rulo", "say": "¡Cuidado con mi torta!", "emotion": "angry", "intensity": 2 },
+        { "actor": "rulo", "action": "talk", "target": "chema", "say": "¡Perdón, don Chema!", "emotion": "embarrassed", "intensity": 2 },
         { "actor": "tornillo", "action": "walk", "to": "center" }
       ]
     },
@@ -182,7 +188,7 @@
         { "who": "tornillo", "at": "center", "facing": "left" }
       ],
       "beats": [
-        { "actor": "fina", "action": "talk", "target": "rulo", "say": "Rulo, mijo, ¿y ese casco?" },
+        { "actor": "fina", "action": "talk", "target": "rulo", "say": "Rulo, mijo, ¿y ese casco?", "shot": "medium" },
         { "actor": "rulo", "action": "jump", "variant": "split", "emotion": "happy", "intensity": 3, "say": "¡Listo para volar!" },
         { "actor": "fina", "target": "rulo", "emotion": "surprised", "intensity": 2 },
         { "actor": "tornillo", "action": "jump", "variant": "flip", "together": true },
@@ -199,11 +205,11 @@
         { "who": "tornillo", "at": "left", "facing": "right" }
       ],
       "beats": [
-        { "actor": "rulo", "action": "run", "variant": "dash", "to": "center_left" },
-        { "actor": "rulo", "action": "jump", "variant": "spin", "to": "right", "height": "high", "emotion": "happy", "intensity": 3, "say": "¡Salto de Oooro!" },
+        { "actor": "rulo", "action": "run", "variant": "dash", "to": "center_left", "emotion": "determined", "intensity": 2 },
+        { "actor": "rulo", "action": "jump", "variant": "spin", "to": "right", "height": "high", "emotion": "happy", "intensity": 2, "say": "¡Salto de Oooro!" },
         { "actor": "maite", "target": "rulo", "emotion": "surprised", "intensity": 3 },
         { "actor": "tornillo", "action": "jump", "variant": "backflip", "together": true },
-        { "actor": "maite", "action": "talk", "target": "rulo", "say": "¡Lo lograste, Rulo!", "emotion": "happy", "intensity": 3 }
+        { "actor": "maite", "action": "talk", "target": "rulo", "say": "¡Lo lograste, Rulo!", "emotion": "happy", "intensity": 2 }
       ]
     },
     {
@@ -221,8 +227,8 @@
         { "actor": "tornillo", "action": "run", "to": "left", "together": true },
         { "actor": "maite", "action": "talk", "target": "rulo", "say": "La abuela nos espera. Sin saltos." },
         { "actor": "rulo", "action": "jump", "variant": "flip", "say": "¡Uno chiquitito!" },
-        { "actor": "rulo", "action": "fall", "variant": "trip", "emotion": "surprised", "intensity": 2 },
-        { "actor": "maite", "target": "rulo", "emotion": "happy", "intensity": 3 },
+        { "actor": "rulo", "action": "fall", "variant": "trip", "emotion": "surprised", "intensity": 3 },
+        { "actor": "maite", "target": "rulo", "emotion": "happy", "intensity": 2 },
         { "actor": "rulo", "action": "think", "say": "¿Y si mañana salto el doble?", "emotion": "happy", "intensity": 2 }
       ]
     }
@@ -302,7 +308,7 @@
               ],
               "beats": [
                 { "actor": "rulo", "action": "talk", "target": "fina", "say": "Abuela, ¡mire este mortal!" },
-                { "actor": "rulo", "action": "jump", "variant": "backflip", "height": "high", "emotion": "happy", "intensity": 3 },
+                { "actor": "rulo", "action": "jump", "variant": "backflip", "height": "high", "emotion": "happy", "intensity": 2 },
                 { "actor": "fina", "target": "rulo", "emotion": "scared", "intensity": 3 }
               ]
             }
@@ -343,7 +349,7 @@
             { "who": "tornillo", "at": "left", "facing": "right" }
           ],
           "beats": [
-            { "actor": "rulo", "action": "jump", "variant": "flip", "to": "center", "height": "high", "emotion": "happy", "intensity": 3 },
+            { "actor": "rulo", "action": "jump", "variant": "flip", "to": "center", "height": "high", "emotion": "happy", "intensity": 2 },
             { "actor": "rulo", "action": "jump", "variant": "split", "say": "¡Rulo, el increíble!" },
             { "actor": "chema", "action": "wave", "variant": "big", "target": "rulo", "emotion": "happy", "intensity": 3 },
             { "actor": "maite", "action": "wave", "target": "rulo", "emotion": "happy", "together": true },
@@ -366,10 +372,10 @@
             { "who": "rulo", "at": "center", "facing": "left", "emotion": "scared" }
           ],
           "beats": [
-            { "actor": "fina", "action": "point", "variant": "accuse", "target": "rulo", "emotion": "angry", "intensity": 3, "say": "¡Sin calentar, nunca más!" },
+            { "actor": "fina", "action": "point", "variant": "accuse", "target": "rulo", "emotion": "angry", "intensity": 2, "say": "¡Sin calentar, nunca más!" },
             { "actor": "rulo", "target": "fina", "emotion": "scared", "intensity": 3 },
-            { "actor": "rulo", "action": "talk", "variant": "whisper", "target": "fina", "say": "Sí, abuela...", "emotion": "sad", "intensity": 2 },
-            { "actor": "fina", "action": "hug", "target": "rulo", "emotion": "happy", "intensity": 1 },
+            { "actor": "rulo", "action": "talk", "variant": "whisper", "target": "fina", "say": "Sí, abuela...", "emotion": "embarrassed", "intensity": 1 },
+            { "actor": "fina", "action": "hug", "target": "rulo", "emotion": "tender", "intensity": 2 },
             { "actor": "rulo", "action": "jump", "variant": "spin", "height": "low", "say": "¡Mañana caliento saltando!", "emotion": "happy", "intensity": 2 },
             { "actor": "fina", "target": "rulo", "emotion": "surprised", "intensity": 2 }
           ]
@@ -392,9 +398,9 @@
           ],
           "beats": [
             { "actor": "fina", "action": "sit" },
-            { "actor": "rulo", "action": "talk", "target": "fina", "say": "¡Y entonces giré tres veces!", "emotion": "happy", "intensity": 3 },
+            { "actor": "rulo", "action": "talk", "target": "fina", "say": "¡Y entonces giré tres veces!", "emotion": "happy", "intensity": 2 },
             { "actor": "fina", "action": "talk", "target": "rulo", "say": "Yo saltaba cercas a tu edad." },
-            { "actor": "rulo", "target": "fina", "emotion": "surprised", "intensity": 2 }
+            { "actor": "rulo", "target": "fina", "emotion": "surprised", "intensity": 3 }
           ]
         }
       ]
@@ -432,6 +438,6 @@
       "Endings leyenda, sermon, abuela and tronco",
       "Don Chema's cake and the cartwheel over the crates"
     ],
-    "comment": "Example 1 of TCIA 0.1.0: an original daredevil story requested in Spanish."
+    "comment": "Example 1 of TCIA 0.2.0 (format 2, tone comedy): an original daredevil story requested in Spanish. Intensity 3 only in the gag of each scene."
   }
 }

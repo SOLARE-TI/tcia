@@ -1,8 +1,9 @@
 // Animals: dogs and cats (rig "quadruped") and birds (rig "bird"). Same idea as people: heads and bodies
-// are built once per scene and per facing; legs, necks and tails are continuous shapes written every frame.
+// are built once per scene and per facing, with smooth curves and one flat shade per part (D4); legs, necks
+// and tails are tapered tubes written every frame.
 import { clamp, lerp } from '../core.mjs';
-import { h, kg, part, multiPart, paint, ngon, INK, mix, num, inkLine, mMul, mTrans, mRot, mApply, matStr, limb, limbPoints, snap, roundPoly } from './svg.mjs';
-import { drawFace, drawBlink, drawTalkMouths } from './face.mjs';
+import { h, kg, part, multiPart, paint, INK, mix, num, inkLine, mMul, mTrans, mRot, mApply, matStr, limb, limbPoints, snap, roundPoly, ellipseCmds, roundedCmds, tubeCmds } from './svg.mjs';
+import { drawFace, drawBlink, drawTalkMouths, drawBlush } from './face.mjs';
 import { shadeTones, ikJoint } from './person.mjs';
 
 // ---------- quadruped ----------
@@ -44,21 +45,24 @@ function quadVersion(ch, d, P, lx, ctx, pre) {
   const far = shadeTones(P.coat);
   const leg = (side, tones) => limb(pre + 'leg' + side, 'leg' + side, d.legW, tones);
   const pr = d.legW / 2 + 4.5;
-  const paw = (side, tones) => kg(pre + 'paw' + side, {}, [part('paw' + side, roundPoly([[-pr * 1.05, -pr], [pr * 1.55, -pr], [pr * 1.55, pr], [-pr * 1.05, pr]], pr * 0.5, 3), tones, Object.assign({ flat: true, flatTone: 0 }, o))]);
+  // a round paw, flat on the ground, with two toe creases
+  const paw = (side, tones) => kg(pre + 'paw' + side, {}, [h('g', { 'data-part': 'paw' + side }, [
+    part('pad', [[-pr * 0.9, -pr * 0.55], [-pr * 0.2, -pr * 0.98], [pr * 0.8, -pr * 0.9], [pr * 1.5, -pr * 0.3], [pr * 1.58, pr * 0.55], [pr * 1.2, pr * 0.94], [-pr * 0.7, pr * 0.94], [-pr * 1.05, pr * 0.45]], tones, Object.assign({ flat: true, flatTone: 0 }, o)),
+    inkLine([[pr * 0.78, pr * 0.95], [pr * 0.84, pr * 0.45]], 2.5), inkLine([[pr * 1.18, pr * 0.92], [pr * 1.28, pr * 0.5]], 2.5)])]);
   // body
   const BL = d.BL;
   const BH = d.BH;
   const cy = d.bodyCY;
-  const body = roundPoly(d.cat
-    ? [[-BL * 0.5, cy - BH * 0.2], [-BL * 0.3, cy - BH * 0.5], [BL * 0.28, cy - BH * 0.52], [BL * 0.5, cy - BH * 0.18], [BL * 0.44, cy + BH * 0.42], [BL * 0.16, cy + BH * 0.52], [-BL * 0.3, cy + BH * 0.5], [-BL * 0.5, cy + BH * 0.2]]
-    : [[-BL * 0.5, cy - BH * 0.24], [-BL * 0.28, cy - BH * 0.5], [BL * 0.26, cy - BH * 0.56], [BL * 0.5, cy - BH * 0.2], [BL * 0.46, cy + BH * 0.36], [BL * 0.18, cy + BH * 0.5], [-BL * 0.32, cy + BH * 0.48], [-BL * 0.52, cy + BH * 0.18]], BH * 0.18, 3);
+  const body = d.cat
+    ? [[-BL * 0.5, cy - BH * 0.16], [-BL * 0.3, cy - BH * 0.48], [BL * 0.28, cy - BH * 0.5], [BL * 0.49, cy - BH * 0.16], [BL * 0.43, cy + BH * 0.38], [BL * 0.16, cy + BH * 0.5], [-BL * 0.3, cy + BH * 0.48], [-BL * 0.49, cy + BH * 0.2]]
+    : [[-BL * 0.5, cy - BH * 0.2], [-BL * 0.28, cy - BH * 0.48], [BL * 0.26, cy - BH * 0.54], [BL * 0.49, cy - BH * 0.18], [BL * 0.45, cy + BH * 0.33], [BL * 0.18, cy + BH * 0.48], [-BL * 0.32, cy + BH * 0.46], [-BL * 0.51, cy + BH * 0.16]];
   const bodyKids = [part('body', body, P.coat, o)];
   if (look.pattern === 'spots') {
-    bodyKids.push(multiPart('spots', [ngon(-BL * 0.18, cy - BH * 0.12, BL * 0.1, BH * 0.22, 16), ngon(BL * 0.16, cy - BH * 0.22, BL * 0.07, BH * 0.15, 16), ngon(-BL * 0.38, cy + BH * 0.1, BL * 0.06, BH * 0.14, 16)], P.mark, { lx, flat: true, flatTone: 1, outline: false }));
+    bodyKids.push(multiPart('spots', [ellipseCmds(-BL * 0.18, cy - BH * 0.12, BL * 0.1, BH * 0.22), ellipseCmds(BL * 0.16, cy - BH * 0.22, BL * 0.07, BH * 0.15), ellipseCmds(-BL * 0.38, cy + BH * 0.1, BL * 0.06, BH * 0.14)], P.mark, { lx, flat: true, flatTone: 1, outline: false }));
   }
   if (look.pattern === 'stripes') {
     const stripes = [];
-    for (const f of [-0.32, -0.14, 0.04, 0.22]) stripes.push([[BL * f, cy - BH * 0.5], [BL * (f + 0.07), cy - BH * 0.48], [BL * (f + 0.03), cy + BH * 0.05], [BL * (f - 0.02), cy + BH * 0.05]]);
+    for (const f of [-0.32, -0.14, 0.04, 0.22]) stripes.push(tubeCmds([[BL * (f + 0.035), cy - BH * 0.44], [BL * (f + 0.01), cy - BH * 0.2], [BL * (f + 0.03), cy + BH * 0.02]], [BL * 0.035, BL * 0.028, BL * 0.012]));
     bodyKids.push(multiPart('stripes', stripes, P.mark, { lx, flat: true, flatTone: 2, outline: false }));
   }
   if (look.accessory === 'collar' || look.accessory === 'bandana') {
@@ -66,36 +70,38 @@ function quadVersion(ch, d, P, lx, ctx, pre) {
     const nx = d.neck[0];
     const ny = d.neck[1];
     const band = [[nx - r0 * 0.4, ny - r0 * 0.22], [nx + r0 * 0.3, ny - r0 * 0.36], [nx + r0 * 0.38, ny - r0 * 0.12], [nx - r0 * 0.34, ny + r0 * 0.04]];
-    bodyKids.push(part('accessory', band, P.acc, Object.assign({ flat: true }, o)));
-    if (look.accessory === 'bandana') bodyKids.push(part('accessory_tip', [[nx - r0 * 0.2, ny - r0 * 0.1], [nx + r0 * 0.3, ny - r0 * 0.2], [nx + r0 * 0.1, ny + r0 * 0.42]], P.acc, o));
-    else bodyKids.push(part('tag', ngon(nx + r0 * 0.05, ny + r0 * 0.06, r0 * 0.11, r0 * 0.11, 16), ['#FFE27A', '#F7C948', '#D19E2A'], { lx, sw: 2.5 }));
+    bodyKids.push(part('accessory', roundedCmds(band, r0 * 0.08), P.acc, Object.assign({ flat: true }, o)));
+    if (look.accessory === 'bandana') bodyKids.push(part('accessory_tip', roundPoly([[nx - r0 * 0.2, ny - r0 * 0.1], [nx + r0 * 0.3, ny - r0 * 0.2], [nx + r0 * 0.1, ny + r0 * 0.42]], r0 * 0.08, 2), P.acc, o));
+    else bodyKids.push(part('tag', ellipseCmds(nx + r0 * 0.05, ny + r0 * 0.06, r0 * 0.11, r0 * 0.11), ['#FFE27A', '#F7C948', '#D19E2A'], { lx, sw: 2.5 }));
   }
   // head
   const r = d.headR;
   const head = [];
   const earsK = pre + 'ears';
   const pointy = d.cat || look.ears === 'pointy';
+  // pointy ears are rounded triangles; floppy ones hang from their root, where earSwing turns them
   const earBack = pointy
-    ? [[-r * 0.62, -r * 0.5], [-r * 0.5, -r * 1.42], [-r * 0.1, -r * 0.8]]
-    : roundPoly([[-r * 0.62, -r * 0.62], [-r * 0.2, -r * 0.84], [-r * 0.5, r * 0.36], [-r * 0.86, r * 0.22]], r * 0.12, 3);
+    ? roundPoly([[-r * 0.66, -r * 0.48], [-r * 0.5, -r * 1.42], [-r * 0.08, -r * 0.82]], [r * 0.1, r * 0.14, r * 0.1], 2)
+    : [[-r * 0.58, -r * 0.66], [-r * 0.22, -r * 0.84], [-r * 0.36, -r * 0.2], [-r * 0.48, r * 0.3], [-r * 0.7, r * 0.3], [-r * 0.84, r * 0.02]];
   const earFront = pointy
-    ? [[r * 0.0, -r * 0.82], [r * 0.24, -r * 1.48], [r * 0.5, -r * 0.62]]
-    : roundPoly([[-r * 0.38, -r * 0.86], [r * 0.02, -r * 0.9], [-r * 0.16, r * 0.3], [-r * 0.5, r * 0.36], [-r * 0.6, r * 0.04]], r * 0.12, 3);
-  head.push(kg(earsK + 'B', {}, [part('earB', earBack, shadeTones(P.coat), o)]));
-  const skull = roundPoly(d.cat
-    ? [[-r * 0.8, -r * 0.4], [-r * 0.3, -r * 0.88], [r * 0.4, -r * 0.86], [r * 0.82, -r * 0.3], [r * 0.8, r * 0.38], [r * 0.3, r * 0.72], [-r * 0.4, r * 0.7], [-r * 0.84, r * 0.26]]
-    : [[-r * 0.78, -r * 0.42], [-r * 0.3, -r * 0.9], [r * 0.38, -r * 0.88], [r * 0.74, -r * 0.4], [r * 0.7, r * 0.3], [r * 0.2, r * 0.62], [-r * 0.46, r * 0.62], [-r * 0.84, r * 0.2]], r * 0.16, 3);
+    ? roundPoly([[-r * 0.02, -r * 0.84], [r * 0.24, -r * 1.48], [r * 0.54, -r * 0.6]], [r * 0.1, r * 0.14, r * 0.1], 2)
+    : [[-r * 0.4, -r * 0.86], [r * 0.02, -r * 0.88], [-r * 0.04, -r * 0.3], [-r * 0.18, r * 0.3], [-r * 0.44, r * 0.36], [-r * 0.6, r * 0.04]];
+  const earG = (side, shape, tones) => kg(earsK + side, {}, [kg(earsK + side + 'sw', {}, [part('ear' + side, shape, tones, o)])]);
+  head.push(earG('B', earBack, shadeTones(P.coat)));
+  const skull = d.cat
+    ? [[-r * 0.8, -r * 0.36], [-r * 0.32, -r * 0.84], [r * 0.4, -r * 0.82], [r * 0.82, -r * 0.28], [r * 0.78, r * 0.36], [r * 0.3, r * 0.68], [-r * 0.4, r * 0.66], [-r * 0.82, r * 0.24]]
+    : [[-r * 0.78, -r * 0.38], [-r * 0.3, -r * 0.86], [r * 0.38, -r * 0.84], [r * 0.74, -r * 0.38], [r * 0.7, r * 0.28], [r * 0.2, r * 0.6], [-r * 0.46, r * 0.6], [-r * 0.82, r * 0.18]];
   head.push(part('head', skull, P.coat, Object.assign({ k: pre + 'headskin' }, o)));
   if (!d.cat) {
-    const snout = roundPoly([[r * 0.3, r * 0.02], [r * 1.12, r * 0.08], [r * 1.18, r * 0.5], [r * 0.9, r * 0.68], [r * 0.3, r * 0.62]], r * 0.1, 3);
+    const snout = [[r * 0.3, r * 0.04], [r * 0.72, r * 0.02], [r * 1.12, r * 0.1], [r * 1.18, r * 0.46], [r * 0.92, r * 0.66], [r * 0.5, r * 0.66], [r * 0.3, r * 0.56]];
     head.push(part('snout', snout, P.muzzle, o));
-    head.push(part('nose', roundPoly([[r * 0.98, r * 0.04], [r * 1.24, r * 0.06], [r * 1.22, r * 0.28], [r * 1.04, r * 0.3]], r * 0.05, 2), ['#4A4A52', '#2E2E35', '#1C1C21'], { lx, sw: 2.5 }));
+    head.push(part('nose', [[r * 0.98, r * 0.06], [r * 1.12, r * 0.03], [r * 1.25, r * 0.08], [r * 1.2, r * 0.25], [r * 1.08, r * 0.31], [r * 1.0, r * 0.22]], ['#4A4A52', '#2E2E35', '#1C1C21'], { lx, sw: 2.5 }));
   } else {
-    head.push(part('muzzle', ngon(r * 0.46, r * 0.32, r * 0.3, r * 0.22, 16), P.muzzle, o));
-    head.push(part('nose', [[r * 0.4, r * 0.12], [r * 0.62, r * 0.12], [r * 0.51, r * 0.26]], P.nose, { lx, sw: 2, flat: true }));
+    head.push(part('muzzle', ellipseCmds(r * 0.46, r * 0.32, r * 0.3, r * 0.22), P.muzzle, o));
+    head.push(part('nose', roundPoly([[r * 0.4, r * 0.12], [r * 0.62, r * 0.12], [r * 0.51, r * 0.26]], r * 0.04, 2), P.nose, { lx, sw: 2, flat: true }));
     head.push(h('g', { 'data-part': 'whiskers' }, [
-      inkLine([[r * 0.6, r * 0.34], [r * 1.25, r * 0.22]], 2.5), inkLine([[r * 0.6, r * 0.42], [r * 1.25, r * 0.5]], 2.5),
-      inkLine([[r * 0.2, r * 0.34], [-r * 0.3, r * 0.22]], 2.5)
+      inkLine([[r * 0.6, r * 0.34], [r * 0.92, r * 0.25], [r * 1.25, r * 0.24]], 2.5), inkLine([[r * 0.6, r * 0.42], [r * 0.92, r * 0.45], [r * 1.25, r * 0.53]], 2.5),
+      inkLine([[r * 0.2, r * 0.34], [-r * 0.05, r * 0.26], [-r * 0.3, r * 0.24]], 2.5)
     ]));
   }
   const A = quadFaceAnchor(d, ctx);
@@ -117,10 +123,11 @@ function quadVersion(ch, d, P, lx, ctx, pre) {
     pg.attrs['data-fx'] = 'pale_face';
     head.push(pg);
   }
+  if (ctx.fx.blush) head.push(drawBlush(A, P.coat[1], paint(ctx.catalog.palettes.clothing.pink.tones, ctx)[1]));
   for (const f of ctx.faces) head.push(drawFace(f, A));
   head.push(drawBlink(A));
   head.push(...drawTalkMouths(A));
-  head.push(kg(earsK + 'F', {}, [part('earF', earFront, pointy ? P.coat : shadeTones(P.coat), o)]));
+  head.push(earG('F', earFront, pointy ? P.coat : shadeTones(P.coat)));
   const inner = 'translate(' + num(d.headOff[0]) + ',' + num(d.headOff[1]) + ')';
   const headG = kg(pre + 'head', {}, [h('g', { transform: inner, 'data-box': 'head' }, head),
     h('g', { transform: inner }, [kg(pre + 'headfx', {}, []), kg(pre + 'held', { transform: 'translate(' + num(d.cat ? r * 0.55 : r * 1.0) + ',' + num(r * 0.62) + ')' }, [])])]);
@@ -129,6 +136,8 @@ function quadVersion(ch, d, P, lx, ctx, pre) {
   const bodyG = kg(pre + 'body', {}, bodyKids);
   const ver = kg(pre + 'ver', {}, [leg('FB', far), paw('FB', far), leg('BB', far), paw('BB', far), tail, neck, bodyG, headG, leg('BF', P.coat), paw('BF', P.coat), leg('FF', P.coat), paw('FF', P.coat)]);
   ver.face = A;
+  // where the floppy ears hang from, in head coordinates: back x, y, front x
+  ver.earRoots = pointy ? null : [-r * 0.42, -r * 0.8, -r * 0.2];
   return ver;
 }
 
@@ -151,8 +160,13 @@ export function buildQuadruped(ch, ctx) {
   const verR = quadVersion(ch, d, P, 1, ctx, key + ':R:');
   const verL = quadVersion(ch, d, P, -1, ctx, key + ':L:');
   verL.attrs.display = 'none';
-  return { rig: 'quadruped', key, dims: d, tree: kg(key + ':root', {}, [verR, verL]), ch, face: verR.face, headCY: 0, hair: P.coat };
+  return { rig: 'quadruped', key, dims: d, tree: kg(key + ':root', {}, [verR, verL]), ch, face: verR.face, headCY: 0, hair: P.coat, earRoots: verR.earRoots };
 }
+
+// how tails and necks thin to their tips
+const DOG_TAIL = [1, 0.82, 0.66, 0.52];
+const CAT_TAIL = [1, 0.92, 0.84, 0.78];
+const NECK = [1, 0.86];
 
 function bodyMatrix(d, pose) {
   const drop = d.legL * clamp(pose.crouch || 0, -0.1, 0.8) + (pose.sitting || 0) * d.legL * 0.5;
@@ -178,7 +192,7 @@ export function quadUpdate(view, pose) {
   const r = d.headR;
   J.neckBase = snap(mApply(bm, [d.neck[0] - r * 0.25, d.neck[1] + r * 0.35]));
   J.neckTop = snap(mApply(bm, d.neck));
-  limbPoints(out, pre + 'neckl', [J.neckBase, J.neckTop], r * 0.75, lx);
+  limbPoints(out, pre + 'neckl', [J.neckBase, J.neckTop], r * 0.75, lx, NECK);
   const headRot = (pose.head || 0) - 0.4 * (pose.pitch || 0);
   out[pre + 'head'] = { transform: 'translate(' + num(J.neckTop[0]) + ',' + num(J.neckTop[1]) + ') rotate(' + num(headRot) + ')' };
   const HM = mMul(mTrans(J.neckTop[0], J.neckTop[1]), mRot(headRot));
@@ -187,8 +201,15 @@ export function quadUpdate(view, pose) {
   const ear = pose.ears || 0;
   out[pre + 'earsF'] = { transform: 'rotate(' + num(ear * (d.cat ? -8 : -18)) + ')' };
   out[pre + 'earsB'] = out[pre + 'earsF'];
-  // tail: a short curve from its root, following the body
-  const ang = 180 - ((pose.tail === undefined ? 25 : pose.tail) + (pose.tailWag || 0));
+  // floppy ears swing on their roots (earSwing, degrees; D7)
+  const ER = view.earRoots;
+  if (ER) {
+    const sw = clamp(pose.earSwing || 0, -40, 40);
+    out[pre + 'earsFsw'] = { transform: sw ? 'rotate(' + num(sw) + ',' + num(ER[2]) + ',' + num(ER[1]) + ')' : null };
+    out[pre + 'earsBsw'] = { transform: sw ? 'rotate(' + num(sw * 0.8) + ',' + num(ER[0]) + ',' + num(ER[1]) + ')' : null };
+  }
+  // tail: a short curve from its root, following the body (tailSwing adds to it)
+  const ang = 180 - ((pose.tail === undefined ? 25 : pose.tail) + (pose.tailWag || 0) + (pose.tailSwing || 0));
   const curl = d.cat ? 26 : 12;
   const segL = d.cat ? d.BL * 0.22 : d.BL * 0.17;
   const tp = [d.tailRoot];
@@ -203,7 +224,7 @@ export function quadUpdate(view, pose) {
   const gw = clamp(1 - Math.abs(pose.rot || 0) / 20, 0, 1);
   const tw = d.legW * (d.cat ? 0.55 : 0.72);
   const TP = tp.map((p) => { const q = mApply(bm, p); q[1] = lerp(q[1], Math.min(q[1], floor - tw / 2 - 2), gw); return snap(q); });
-  limbPoints(out, pre + 'tail', TP, tw, lx);
+  limbPoints(out, pre + 'tail', TP, tw, lx, d.cat ? CAT_TAIL : DOG_TAIL);
   J.tail = TP;
   // legs by IK from the hips (which ride on the body)
   const sit = pose.sitting || 0;
@@ -243,29 +264,37 @@ function birdVersion(ch, d, P, lx, ctx, pre) {
   const o = { lx, sw: 3 };
   const far = shadeTones(P.plume);
   const fr = d.legW / 2 + 4.5;
-  const foot = (side, tones) => kg(pre + 'foot' + side, {}, [part('foot' + side, roundPoly([[-fr * 1.3, -fr], [fr * 2.6, -fr], [fr * 2.4, fr], [-fr * 1.3, fr]], fr * 0.4, 2), tones, Object.assign({ flat: true, flatTone: 0 }, o))]);
+  // three toes forward and one back, their undersides on the ground
+  const toe = (x, y, rr) => tubeCmds([[0, 0], [x, y]], [rr * 1.1, rr]);
+  const foot = (side, tones) => kg(pre + 'foot' + side, {}, [multiPart('foot' + side, [toe(-fr * 1.3, fr * 0.5, fr * 0.48), toe(fr * 1.7, fr * 0.5, fr * 0.5), toe(fr * 2.5, fr * 0.5, fr * 0.5)], tones, Object.assign({ flat: true, flatTone: 0 }, o))]);
   const bc = d.bodyC;
   const R = d.bodyR;
-  const wingShape = roundPoly([[-R[0] * 0.2, -R[1] * 0.1], [R[0] * 0.3, -R[1] * 0.2], [R[0] * 0.1, R[1] * 0.7], [-R[0] * 0.9, R[1] * 0.9], [-R[0] * 1.2, R[1] * 0.6]], R[0] * 0.12, 2);
+  // a wing with a scalloped trailing edge (three feather tips)
+  const wingShape = [[-R[0] * 0.2, -R[1] * 0.12], [R[0] * 0.3, -R[1] * 0.2], [R[0] * 0.26, R[1] * 0.3], [R[0] * 0.08, R[1] * 0.7], [-R[0] * 0.3, R[1] * 0.84],
+    [-R[0] * 0.5, R[1] * 0.74], [-R[0] * 0.78, R[1] * 0.9], [-R[0] * 0.92, R[1] * 0.74], [-R[0] * 1.2, R[1] * 0.62], [-R[0] * 0.8, R[1] * 0.2]];
   const wingB = kg(pre + 'wingB', {}, [part('wingB', wingShape, far, o)]);
   const wingF = kg(pre + 'wingF', {}, [part('wingF', wingShape, shadeTones([P.plume[0], P.plume[1], P.plume[2]]).map((c, i) => (i === 0 ? P.plume[1] : c)), o)]);
   const kids = [];
   kids.push(kg(pre + 'wingposB', { transform: 'translate(' + num(d.shoulder[0] - d.H * 0.06) + ',' + num(d.shoulder[1] - 2) + ')' }, [wingB]));
-  const tail = kg(pre + 'tail', {}, [part('tail', [[0, 0], [-d.H * 0.42, -d.H * 0.22], [-d.H * 0.46, d.H * 0.02], [-d.H * 0.04, d.H * 0.12]], far, o)]);
+  const tail = kg(pre + 'tail', {}, [part('tail', [[0, -d.H * 0.02], [-d.H * 0.22, -d.H * 0.14], [-d.H * 0.43, -d.H * 0.24], [-d.H * 0.4, -d.H * 0.1], [-d.H * 0.47, d.H * 0.0], [-d.H * 0.3, d.H * 0.06], [-d.H * 0.04, d.H * 0.12]], far, o)]);
   kids.push(kg(pre + 'tailpos', { transform: 'translate(' + num(-R[0] * 0.7) + ',' + num(bc[1] - R[1] * 0.1) + ')' }, [tail]));
-  kids.push(part('body', ngon(bc[0], bc[1], R[0], R[1], 20, -Math.PI / 2 + 0.3), P.plume, o));
-  kids.push(part('belly', ngon(bc[0] + R[0] * 0.25, bc[1] + R[1] * 0.2, R[0] * 0.55, R[1] * 0.62, 16), P.belly, Object.assign({ flat: true, flatTone: 0, outline: false }, o)));
+  kids.push(part('body', ellipseCmds(bc[0], bc[1], R[0], R[1]), P.plume, o));
+  kids.push(part('belly', ellipseCmds(bc[0] + R[0] * 0.25, bc[1] + R[1] * 0.2, R[0] * 0.55, R[1] * 0.62), P.belly, Object.assign({ flat: true, flatTone: 0, outline: false }, o)));
   kids.push(kg(pre + 'wingposF', { transform: 'translate(' + num(d.shoulder[0]) + ',' + num(d.shoulder[1]) + ')' }, [wingF]));
   // head
   const hr = d.headR;
   const head = [];
-  const skull = ngon(0, 0, hr, hr, 20, -Math.PI / 2 + 0.2);
+  const skull = ellipseCmds(0, 0, hr, hr);
   head.push(part('head', skull, P.plume, Object.assign({ k: pre + 'headskin' }, o)));
-  head.push(part('crest', [[-hr * 0.2, -hr * 0.9], [-hr * 0.5, -hr * 1.5], [hr * 0.1, -hr * 0.95], [hr * 0.05, -hr * 1.45], [hr * 0.35, -hr * 0.85]], P.plume, Object.assign({ flat: true, flatTone: 2 }, o)));
-  const beakClosed = kg(pre + 'beak0', {}, [part('beak', [[hr * 0.7, -hr * 0.3], [hr * 1.75, hr * 0.05], [hr * 0.7, hr * 0.35]], P.beak, o)]);
+  // two curled tufts
+  head.push(multiPart('crest', [tubeCmds([[-hr * 0.15, -hr * 0.85], [-hr * 0.32, -hr * 1.25], [-hr * 0.58, -hr * 1.42]], [hr * 0.13, hr * 0.1, hr * 0.05]),
+    tubeCmds([[hr * 0.1, -hr * 0.9], [hr * 0.08, -hr * 1.3], [-hr * 0.12, -hr * 1.52]], [hr * 0.13, hr * 0.1, hr * 0.05])], P.plume, Object.assign({ flat: true, flatTone: 2 }, o)));
+  // the beak stays angular, its tips softened
+  const beak = (tri) => roundedCmds(tri, [hr * 0.12, hr * 0.06, hr * 0.12]);
+  const beakClosed = kg(pre + 'beak0', {}, [part('beak', beak([[hr * 0.7, -hr * 0.3], [hr * 1.75, hr * 0.05], [hr * 0.7, hr * 0.35]]), P.beak, o)]);
   const beakOpen = kg(pre + 'beak1', { display: 'none' }, [
-    part('beakTop', [[hr * 0.7, -hr * 0.35], [hr * 1.7, -hr * 0.2], [hr * 0.75, hr * 0.05]], P.beak, o),
-    part('beakBottom', [[hr * 0.72, hr * 0.12], [hr * 1.5, hr * 0.55], [hr * 0.7, hr * 0.42]], shadeTones(P.beak), o)
+    part('beakTop', beak([[hr * 0.7, -hr * 0.35], [hr * 1.7, -hr * 0.2], [hr * 0.75, hr * 0.05]]), P.beak, o),
+    part('beakBottom', beak([[hr * 0.72, hr * 0.12], [hr * 1.5, hr * 0.55], [hr * 0.7, hr * 0.42]]), shadeTones(P.beak), o)
   ]);
   const A = {
     cx: hr * 0.12, ey: -hr * 0.12, ed: hr * 0.28, er: hr * 0.27, by: -hr * 0.12 - hr * 0.48, my: hr * 0.3, mw: hr * 0.6, lw: Math.max(2, hr * 0.06),
@@ -288,6 +317,7 @@ function birdVersion(ch, d, P, lx, ctx, pre) {
     pg.attrs['data-fx'] = 'pale_face';
     head.push(pg);
   }
+  if (ctx.fx.blush) head.push(drawBlush(A, P.plume[1], paint(ctx.catalog.palettes.clothing.pink.tones, ctx)[1]));
   head.push(beakClosed, beakOpen);
   for (const f of ctx.faces) head.push(drawFace(f, A));
   head.push(drawBlink(A));
@@ -332,11 +362,11 @@ export function birdUpdate(view, pose) {
   out[pre + 'body'] = { transform: matStr(bm) };
   out[pre + 'wingF'] = { transform: 'rotate(' + num(-(pose.wingF || 0)) + ')' };
   out[pre + 'wingB'] = { transform: 'rotate(' + num(-(pose.wingB || 0) * 0.9) + ')' };
-  out[pre + 'tail'] = { transform: 'rotate(' + num(-(pose.tail || 0) + 10) + ')' };
+  out[pre + 'tail'] = { transform: 'rotate(' + num(-((pose.tail || 0) + (pose.tailSwing || 0)) + 10) + ')' };
   // neck and head
   J.neckBase = snap(mApply(bm, [d.head[0] - d.headR * 0.3, d.head[1] + d.headR * 0.9]));
   J.neckTop = snap(mApply(bm, d.head));
-  limbPoints(out, pre + 'neckl', [J.neckBase, J.neckTop], d.headR * 0.9, lx);
+  limbPoints(out, pre + 'neckl', [J.neckBase, J.neckTop], d.headR * 0.9, lx, NECK);
   const headRot = (pose.head || 0) - 0.5 * (pose.pitch || 0);
   out[pre + 'head'] = { transform: 'translate(' + num(J.neckTop[0]) + ',' + num(J.neckTop[1]) + ') rotate(' + num(headRot) + ')' };
   const HM = mMul(mTrans(J.neckTop[0], J.neckTop[1]), mRot(headRot));

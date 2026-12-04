@@ -16,6 +16,9 @@ export function categoryEntries(catalog, category, scope) {
     case 'piece': return fromObject(catalog.pieces);
     case 'action': return fromObject(catalog.actions);
     case 'emotion': return fromObject(catalog.emotions);
+    case 'tone': return fromObject(catalog.tones);
+    case 'temperament': return fromObject(catalog.temperaments);
+    case 'shot': return fromObject(catalog.shots);
     case 'palette': return fromObject(catalog.palettes[scope]);
     case 'variant': return fromObject(catalog.actions[scope] && catalog.actions[scope].variants);
     case 'height': return fromObject(catalog.actions.jump.heights);
@@ -56,6 +59,9 @@ export const APPROXIMATION_CATEGORY = {
   base: 'base',
   light: 'light',
   item: 'item',
+  tone: 'tone',
+  temperament: 'temperament',
+  shot: 'shot',
 };
 
 // Words used in E_CATALOG messages: '"x" is not a valid <label>.'

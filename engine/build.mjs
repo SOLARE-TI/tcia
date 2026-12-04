@@ -19,7 +19,7 @@ const SRC = path.join(here, 'src');
 const TEMPLATE = path.join(here, 'template.html');
 const CATALOG = path.join(repo, 'plugins', 'tcia', 'skills', 'tcia', 'contract', 'catalog.json');
 const OUT = path.join(repo, 'plugins', 'tcia', 'skills', 'tcia', 'assets', 'engine.html');
-const MAX_BYTES = 350 * 1024;
+const MAX_BYTES = 420 * 1024;
 const MARK = '__TCIA_' + 'SCRIPT_JSON__';
 
 function fail(msg) {

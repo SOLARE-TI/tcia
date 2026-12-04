@@ -1,15 +1,25 @@
-# Script format (format 1)
+# Script format (format 2)
 
 A script is one JSON object saved as `<slug>.tcia.json`. The shape is fixed by `script.schema.json`; the ids come from `catalog.json`. Unknown fields are errors.
+
+Write every new script in format 2 (`"tcia": 2`). Format 2 is format 1 plus three optional fields and three emotions:
+
+| Field | Where | What it is | Without it |
+|---|---|---|---|
+| `tone` | `meta` | `comedy`, `adventure`, `tender` or `drama` | `comedy` |
+| `temperament` | each character | `energetic`, `calm`, `shy`, `grumpy`, `proud` or `clumsy` | the kind's `temperament` in the catalog |
+| `shot` | any beat, reaction beats too | `wide`, `medium` or `close`: the framing of the beat's group | the camera chooses |
+
+The emotions `determined`, `tender` and `embarrassed` work in `cast[].emotion` and in `beat.emotion`. A format 1 script (`"tcia": 1`) still validates and builds, but cannot use any of this: each use is an `E_FORMAT` error. None of the new fields changes any duration.
 
 ## Top level
 
 | Key | Required | What it is |
 |---|---|---|
-| `tcia` | yes | Always `1`. |
-| `meta` | yes | `title` (max 60 characters), `slug` (kebab-case, max 60: the output file name), `lang` (ISO 639-1, e.g. `es`, `en`, `pt`), `light` (default light id), `ui` (required when `lang` is not `es` or `en`). |
+| `tcia` | yes | `2` (`1` is the old format, without tone, temperaments, shots or the three new emotions). |
+| `meta` | yes | `title` (max 60 characters), `slug` (kebab-case, max 60: the output file name), `lang` (ISO 639-1, e.g. `es`, `en`, `pt`), `light` (default light id), `tone` (optional, default `comedy`), `ui` (required when `lang` is not `es` or `en`). |
 | `state` | no | 0-6 integer variables `{ "var": "bold", "initial": 0 }`, initial between -9 and 9. |
-| `characters` | yes | 1-6 characters `{ id, name, kind, look? }`. `name` max 24 characters. |
+| `characters` | yes | 1-6 characters `{ id, name, kind, temperament?, look? }`. `name` max 24 characters. |
 | `sets` | yes | 1-8 settings `{ id, base, pieces? }`. |
 | `scenes` | yes | The main column: 2-12 scenes, in story order. These are the user's scenes. |
 | `decisions` | yes | 2-3 decisions `{ id, after, options }`. |
@@ -21,11 +31,11 @@ Ids you invent (characters, sets, scenes, decisions, options, endings, variables
 ## Characters
 
 ```json
-{ "id": "nico", "name": "Nico", "kind": "boy",
+{ "id": "nico", "name": "Nico", "kind": "boy", "temperament": "energetic",
   "look": { "hair": "spiky", "accessory": "helmet", "accessory_color": "green" } }
 ```
 
-`look` takes only the attributes of the kind's attribute set (`catalog.json > attributeSets`): `person` for the six human kinds, and `dog`, `cat`, `bird`. Missing attributes take the kind's `defaults`, then the attribute's `default`.
+`temperament` is how the character acts all story long (see `acting-guide.md`); without it, the kind's default (`boy`, `girl`, `dog`, `bird`: `energetic`; the rest: `calm`). `look` takes only the attributes of the kind's attribute set (`catalog.json > attributeSets`): `person` for the six human kinds, and `dog`, `cat`, `bird`. Missing attributes take the kind's `defaults`, then the attribute's `default`.
 
 ## Sets and pieces
 
@@ -58,10 +68,10 @@ The same shape for main, branch and ending scenes:
 
 ## Beats
 
-`{ actor, action?, variant?, to?, target?, item?, height?, emotion?, intensity?, say?, duration?, together? }`
+`{ actor, action?, variant?, to?, target?, item?, height?, emotion?, intensity?, say?, duration?, together?, shot? }`
 
 - `action` is a catalog action; `variant` one of its variants (default `defaultVariant`).
-- Without `action` it is a **reaction beat**: it needs `emotion` and only accepts `emotion`, `intensity`, `target` (who or where to look at), `duration` and `together`.
+- Without `action` it is a **reaction beat**: it needs `emotion` and only accepts `emotion`, `intensity`, `target` (who or where to look at), `duration`, `together` and `shot`.
 - Parameters follow the action's `params` (and the variant's, e.g. `jump.cartwheel` requires `to`, `point.up` forbids `target`):
 
 | Action | Needs | Notes |
@@ -80,11 +90,12 @@ The same shape for main, branch and ending scenes:
 - `emotion` and `intensity` (1-3, default 2) start with the beat and last until another beat of that character changes them, within the scene.
 - `say` is the balloon: speech for every action except `think`, which draws a thought balloon.
 - `together: true` starts the beat with the previous one. The first beat of a scene cannot be `together`.
+- `shot` asks the camera for a framing for the beat's group: `wide` (the whole stage), `medium` (the characters of the beat) or `close` (one character). At most one beat per group has `shot`. Without it the camera chooses; at the end of every scene it returns to `wide`.
 
 ## Stage rules (the validator simulates them)
 
 - **Positions**: `offstage_left`, `far_left`, `left`, `center_left`, `center`, `center_right`, `right`, `far_right`, `offstage_right`. One mark is 240 px; the distance between two positions is the difference of their `order`.
-- **Groups**: a beat without `together` opens a group; `together` beats join it. A group is checked against the state at its start. A character takes part in one beat per group (as actor, or as the target of `give` or `hug`); at most one balloon per group.
+- **Groups**: a beat without `together` opens a group; `together` beats join it. A group is checked against the state at its start. A character takes part in one beat per group (as actor, or as the target of `give` or `hug`); at most one balloon and at most one `shot` per group.
 - **Occupancy**: at the start and after every group, no two characters share an on-stage position. Off-stage positions hold any number.
 - **Off stage**: a character off stage can only `walk` or `run`, without `say`, and cannot be a target.
 - **Moving**: `walk`/`run` need a `to` different from the current position. Moving leaves the character standing and facing where it went.
@@ -96,6 +107,7 @@ The same shape for main, branch and ending scenes:
 - Reading time of a balloon: `clamp(0.9 + 0.055 * characters, 1.4, 6.0)` seconds.
 - Beat base: `duration` if given (inside the action's `min`-`max`); `walk`/`run`: marks x `secondsPerMark` of the variant, clamped; `jump`: `1.1 + 0.25 * marks`, clamped to 0.7-3; reaction: 1.2 s; others: the variant's `defaultDuration` or the action's `duration.default`.
 - Effective beat = max(base, reading time) + 0.5 if the character had to stand up. A group lasts as long as its longest beat. A scene = its groups + 0.8 s. A path = every scene shown + 0.8 s of fades each.
+- Tone, temperament and shot never change a duration.
 
 ## Decisions, options and the join point
 
@@ -130,6 +142,7 @@ After the last main scene (and its branch), the endings are checked in order and
 
 `example.tcia.json` is the smallest script that uses the whole format:
 
+- Format 2: `meta.tone` `comedy`; Nico is `energetic` and Rocky `clumsy`; Nico starts `the_jump` `determined`; the hug of `end_brave` asks for a `close` shot.
 - 2 main scenes (`warmup`, `the_jump`) in one set (`park`, with its own pieces).
 - Decision `d1` after `warmup`: option `flip` adds 1 to `bold` and plays the branch scene `flip_practice`; option `safe` has no branch. Both rejoin `the_jump`.
 - Decision `d2` after the last main scene: both options rejoin `@endings`.

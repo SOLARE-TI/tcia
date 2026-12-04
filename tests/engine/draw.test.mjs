@@ -5,7 +5,7 @@ import path from 'node:path';
 import { prepare, createPlayer, sampleScene, wrapText } from '../../engine/src/core.mjs';
 import { buildSceneView, renderStill, rigUpdate } from '../../engine/src/draw/scene.mjs';
 import { registry } from '../../engine/src/registry.mjs';
-import { serialize, h, applyUpdates, FACET_CONTRAST, facetTone, withFacetContrast, mix } from '../../engine/src/draw/svg.mjs';
+import { serialize, h, applyUpdates, CEL_SHADE, CEL_WIDTH, CURVE_TENSION, celTone, withCelShade, mix } from '../../engine/src/draw/svg.mjs';
 import { buildPoseTable } from '../../engine/src/pose.mjs';
 import { loadCatalog, allScripts, combos, playPath, REPO } from './helpers/load.mjs';
 import { drawAll } from './helpers/drawn.mjs';
@@ -122,7 +122,7 @@ function faceParts(rig, face) {
   });
 }
 
-test('A58: every emotion reads as a caricature from intensity 1 (eyes or mouth change >= 25 %)', async () => {
+test('A90: every emotion shows from intensity 1 (eyes or mouth change >= 10 %), and intensity 3 has its own face', async () => {
   const change = (a, b) => (a && b ? Math.max(Math.abs(a.w - b.w) / Math.max(1, b.w), Math.abs(a.h - b.h) / Math.max(1, b.h)) : 0);
   for (const rig of ['biped', 'quadruped', 'bird']) {
     const n = await faceParts(rig, 'neutral');
@@ -131,7 +131,8 @@ test('A58: every emotion reads as a caricature from intensity 1 (eyes or mouth c
       const f1 = catalog.emotions[e].levels['1'].face;
       const f = await faceParts(rig, f1);
       const c = Math.max(change(f.eyes, n.eyes), change(f.mouth, n.mouth));
-      assert.ok(c >= 0.25, rig + ' ' + e + ' (' + f1 + ') changes only ' + (c * 100).toFixed(0) + ' %');
+      assert.ok(c >= 0.1, rig + ' ' + e + ' (' + f1 + ') changes only ' + (c * 100).toFixed(1) + ' %');
+      assert.notEqual(catalog.emotions[e].levels['3'].face, f1, e + ': intensity 3 has the face of intensity 1');
     }
   }
 });
@@ -200,47 +201,41 @@ test('A58: with TCIA_SHEET=<folder outside the repo>, writes the emotion sheet (
   fs.writeFileSync(path.join(abs, 'tcia-emotion-sheet.html'), '<!doctype html><html><body style="margin:0">' + serialize(svg) + '</body></html>');
 });
 
-test('A74: one facet contrast, printed; facet tones sit between the base and the palette\'s light and shade', (t) => {
-  t.diagnostic('FACET_CONTRAST = ' + FACET_CONTRAST + ' (0 = one flat fill per part, 1 = the palette tones as they are)');
-  assert.ok(FACET_CONTRAST >= 0 && FACET_CONTRAST <= 1);
-  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  const between = (x, a, b) => x >= Math.min(a, b) - 1 && x <= Math.max(a, b) + 1;
+test('A87: the cel shade, printed; the shade tone is mix(base, shade, CEL_SHADE), and with 0 the base', (t) => {
+  t.diagnostic('CEL_SHADE = ' + CEL_SHADE + ', CEL_WIDTH = ' + CEL_WIDTH + ', CURVE_TENSION = ' + CURVE_TENSION + ' (engine/src/draw/svg.mjs)');
+  assert.ok(CEL_SHADE >= 0 && CEL_SHADE <= 1);
+  assert.ok(CEL_WIDTH > 0 && CEL_WIDTH < 0.5);
   let n = 0;
   for (const group of Object.values(catalog.palettes)) {
     for (const entry of Object.values(group)) {
       const tones = entry.tones;
       if (!Array.isArray(tones) || tones.length !== 3) continue;
       n++;
-      for (const i of [0, 2]) {
-        const f = rgb(facetTone(tones, i));
-        const base = rgb(tones[1]);
-        const edge = rgb(tones[i]);
-        for (let c = 0; c < 3; c++) assert.ok(between(f[c], base[c], edge[c]), tones.join(',') + ' tone ' + i);
-        assert.equal(facetTone(tones, i), mix(tones[1], tones[i], FACET_CONTRAST));
-      }
-      withFacetContrast(0, () => { assert.equal(facetTone(tones, 0), tones[1]); assert.equal(facetTone(tones, 2), tones[1]); });
+      assert.equal(celTone(tones, 2), mix(tones[1], tones[2], CEL_SHADE));
+      withCelShade(0, () => { assert.equal(celTone(tones, 2), tones[1]); });
     }
   }
   assert.ok(n > 20, 'palette triples checked');
 });
 
-test('A74: drawn with contrast 0, every part has one fill per shape (no facets); with FACET_CONTRAST, the facets come back', () => {
-  const count = (tree) => { let f = 0; walk(tree, (nd) => { if (nd.facet) f++; }); return f; };
-  const flat = withFacetContrast(0, () => drawAll(catalog));
-  let facetsFlat = 0;
-  for (const d of flat) {
+test('A87: every part has at most 2 fills besides the ink (base and shade); with withCelShade(0), only the base', () => {
+  const fills = (nd) => nd.children.filter((c) => c && typeof c === 'object' && c.tag !== 'g' && c.attrs.fill && c.attrs.fill !== 'none');
+  const count = (tree) => { let f = 0; walk(tree, (nd) => { if (nd.shade) f++; }); return f; };
+  const errs = [];
+  for (const d of drawAll(catalog)) {
     if (!d.tree) continue;
-    facetsFlat += count(d.tree);
-    // every part: as many fills as silhouettes of different tone, nothing more
     walk(d.tree, (nd) => {
       if (nd.tag !== 'g' || nd.attrs['data-part'] === undefined) return;
-      const shapes = nd.children.filter((c) => c && typeof c === 'object' && c.tag === 'polygon' && c.attrs.fill && c.attrs.fill !== 'none');
-      for (const c of shapes) assert.ok(!c.facet, d.id + ': a facet drawn with contrast 0');
+      const shades = fills(nd).filter((c) => c.shade).length;
+      const bases = fills(nd).filter((c) => c.silhouette).length;
+      if (shades > bases) errs.push(d.id + ':' + nd.attrs['data-part'] + ' has ' + shades + ' shades for ' + bases + ' shapes');
     });
   }
-  assert.equal(facetsFlat, 0);
+  assert.deepEqual(errs.slice(0, 10), []);
+  const flatShades = withCelShade(0, () => drawAll(catalog)).reduce((a, d) => a + (d.tree ? count(d.tree) : 0), 0);
+  assert.equal(flatShades, 0);
   const full = drawAll(catalog).reduce((a, d) => a + (d.tree ? count(d.tree) : 0), 0);
-  if (FACET_CONTRAST > 0) assert.ok(full > 100, 'facets with FACET_CONTRAST');
+  if (CEL_SHADE > 0) assert.ok(full > 100, 'shades with CEL_SHADE: ' + full);
 });
 
 test('A74: round parts have 16 vertices or more (no polygon that sits on an ellipse has fewer)', () => {

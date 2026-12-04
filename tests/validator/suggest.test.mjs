@@ -101,6 +101,58 @@ test('E_SCHEMA pattern errors on catalog fields carry the alias hint', () => {
   assert.match(plain.message, /has the wrong format \(Language of balloons.*\)\.$/);
 });
 
+// A83 (0.2 spec, D11): the new fields get the same hints.
+test('A83: tone "tierno" -> tender (E_CATALOG, alias)', () => {
+  const e = firstError((s) => { s.meta.tone = 'tierno'; });
+  assert.equal(e.code, 'E_CATALOG');
+  assert.equal(e.path, '/meta/tone');
+  assert.equal(e.suggestion, 'tender');
+  assert.equal(e.message,
+    '/meta/tone: "tierno" is not a valid tone. Did you mean "tender" ("tierno" is an alias)? Valid: comedy, adventure, tender, drama.');
+});
+
+test('A83: temperament "timido" -> shy (E_CATALOG, alias)', () => {
+  const e = firstError((s) => { s.characters[0].temperament = 'timido'; });
+  assert.equal(e.code, 'E_CATALOG');
+  assert.equal(e.path, '/characters/0/temperament');
+  assert.equal(e.suggestion, 'shy');
+  assert.match(e.message, /is not a valid temperament\. Did you mean "shy" \("timido" is an alias\)\? Valid: energetic, calm, shy, grumpy, proud, clumsy\.$/);
+});
+
+test('A83: shot "primer plano" -> close (E_SCHEMA with the hint)', () => {
+  const e = firstError((s) => { s.endings[1].scenes[0].beats[0].shot = 'primer plano'; });
+  assert.equal(e.code, 'E_SCHEMA');
+  assert.equal(e.path, '/endings/1/scenes/0/beats/0/shot');
+  assert.equal(e.suggestion, 'close');
+  assert.match(e.message, /has the wrong format \(.*\)\. Did you mean "close" \("primer plano" is an alias\)\?$/);
+});
+
+test('A83: tone "terror" -> approximation drama', () => {
+  const e = firstError((s) => { s.meta.tone = 'terror'; });
+  assert.equal(e.code, 'E_CATALOG');
+  assert.equal(e.suggestion, null);
+  assert.deepEqual(e.approximation.to, { tone: 'drama' });
+  assert.match(e.message, /^\/meta\/tone: "terror" is not a valid tone\. Closest: \{"tone":"drama"\}\. TCIA stays family friendly/);
+});
+
+test('A83: more hints for tones, temperaments and shots', () => {
+  assert.equal(suggest('Tímida', 'temperament', null, catalog).suggestion, 'shy');
+  assert.equal(suggest('gruñón', 'temperament', null, catalog).suggestion, 'grumpy');
+  assert.equal(suggest('aventura', 'tone', null, catalog).suggestion, 'adventure');
+  assert.equal(suggest('comdy', 'tone', null, catalog).suggestion, 'comedy');
+  assert.equal(suggest('close up', 'shot', null, catalog).suggestion, 'close');
+  assert.equal(suggest('plano general', 'shot', null, catalog).suggestion, 'wide');
+  assert.deepEqual(suggest('historia de amor', 'tone', null, catalog).approximation.to, { tone: 'tender' });
+  assert.deepEqual(suggest('curioso', 'temperament', null, catalog).approximation.to, { temperament: 'energetic' });
+  assert.deepEqual(suggest('dormilón', 'temperament', null, catalog).approximation.to, { temperament: 'calm' });
+  assert.deepEqual(suggest('paneo', 'shot', null, catalog).approximation.to, { shot: 'wide' });
+  assert.deepEqual(suggest('zoom', 'shot', null, catalog).approximation.to, { shot: 'close' });
+  // In love and embarrassed are emotions of their own now (aliases, not approximations).
+  assert.deepEqual(suggest('enamorado', 'emotion', null, catalog), { suggestion: 'tender', approximation: null });
+  assert.deepEqual(suggest('avergonzada', 'emotion', null, catalog), { suggestion: 'embarrassed', approximation: null });
+  assert.deepEqual(suggest('decidido', 'emotion', null, catalog), { suggestion: 'determined', approximation: null });
+});
+
 test('scoped categories: variants of one action, attribute values, palettes', () => {
   assert.equal(suggest('voltereta', 'variant', 'jump', catalog).suggestion, 'flip');
   assert.equal(suggest('voltereta', 'variant', 'walk', catalog).suggestion, null);

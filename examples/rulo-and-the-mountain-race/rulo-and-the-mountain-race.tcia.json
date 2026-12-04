@@ -1,16 +1,18 @@
 {
-  "tcia": 1,
+  "tcia": 2,
   "meta": {
     "title": "Rulo and the Mountain Race",
     "slug": "rulo-and-the-mountain-race",
     "lang": "en",
-    "light": "day"
+    "light": "day",
+    "tone": "adventure"
   },
   "characters": [
     {
       "id": "rulo",
       "name": "Rulo",
       "kind": "boy",
+      "temperament": "energetic",
       "look": {
         "height": "medium",
         "build": "slim",
@@ -29,6 +31,7 @@
       "id": "pia",
       "name": "Pia",
       "kind": "girl",
+      "temperament": "proud",
       "look": {
         "height": "medium",
         "build": "average",
@@ -47,6 +50,7 @@
       "id": "tornillo",
       "name": "Tornillo",
       "kind": "dog",
+      "temperament": "energetic",
       "look": {
         "size": "medium",
         "coat": "gray",
@@ -60,6 +64,7 @@
       "id": "pepita",
       "name": "Pepita",
       "kind": "cat",
+      "temperament": "grumpy",
       "look": {
         "size": "small",
         "coat": "cream",
@@ -116,8 +121,8 @@
         { "who": "pepita", "at": "right", "facing": "left", "posture": "sitting" }
       ],
       "beats": [
-        { "actor": "pia", "action": "talk", "target": "rulo", "say": "Race you to the top, helmet boy!", "emotion": "happy", "intensity": 2 },
-        { "actor": "rulo", "action": "talk", "variant": "shout", "target": "pia", "say": "Deal! My skateboard is ready!", "emotion": "happy", "intensity": 3 },
+        { "actor": "pia", "action": "talk", "target": "rulo", "say": "Race you to the top, helmet boy!", "emotion": "determined", "intensity": 2 },
+        { "actor": "rulo", "action": "talk", "variant": "shout", "target": "pia", "say": "Deal! My skateboard is ready!", "emotion": "determined", "intensity": 3 },
         { "actor": "rulo", "action": "jump", "variant": "split", "say": "Ready... steady..." },
         { "actor": "pepita", "target": "rulo", "emotion": "surprised", "intensity": 2 },
         { "actor": "tornillo", "action": "jump", "variant": "spin", "together": true },
@@ -133,7 +138,7 @@
         { "who": "tornillo", "at": "offstage_left" }
       ],
       "beats": [
-        { "actor": "rulo", "action": "run", "variant": "dash", "to": "center", "emotion": "happy", "intensity": 3, "say": "Wheee!" },
+        { "actor": "rulo", "action": "run", "variant": "dash", "to": "center", "emotion": "happy", "intensity": 2, "say": "Wheee!" },
         { "actor": "pia", "action": "jump", "variant": "cartwheel", "to": "center_left", "together": true },
         { "actor": "rulo", "action": "jump", "variant": "flip", "to": "right", "height": "high" },
         { "actor": "tornillo", "action": "run", "variant": "dash", "to": "center_right" },
@@ -152,11 +157,11 @@
       ],
       "beats": [
         { "actor": "rulo", "action": "walk", "variant": "strut", "to": "center_right", "say": "Easy peasy." },
-        { "actor": "rulo", "action": "fall", "variant": "slip", "emotion": "surprised", "intensity": 3 },
+        { "actor": "rulo", "action": "fall", "variant": "slip", "emotion": "surprised", "intensity": 2 },
         { "actor": "tornillo", "target": "rulo", "emotion": "scared", "intensity": 3 },
         { "actor": "pia", "action": "run", "to": "center" },
         { "actor": "pia", "action": "talk", "target": "rulo", "say": "Need a hand, champ?" },
-        { "actor": "rulo", "action": "talk", "target": "pia", "say": "I meant to do that.", "emotion": "happy", "intensity": 1 }
+        { "actor": "rulo", "action": "talk", "target": "pia", "say": "I meant to do that.", "emotion": "embarrassed", "intensity": 1 }
       ]
     },
     {
@@ -170,12 +175,12 @@
         { "who": "tornillo", "at": "offstage_left" }
       ],
       "beats": [
-        { "actor": "rulo", "action": "run", "variant": "dash", "to": "center" },
-        { "actor": "pia", "action": "run", "variant": "dash", "to": "center_left", "together": true },
-        { "actor": "rulo", "action": "jump", "variant": "spin", "height": "high", "emotion": "happy", "intensity": 3, "say": "I win!" },
+        { "actor": "rulo", "action": "run", "variant": "dash", "to": "center", "emotion": "determined", "intensity": 2 },
+        { "actor": "pia", "action": "run", "variant": "dash", "to": "center_left", "emotion": "determined", "intensity": 2, "together": true },
+        { "actor": "rulo", "action": "jump", "variant": "spin", "height": "high", "emotion": "happy", "intensity": 2, "say": "I win!" },
         { "actor": "pepita", "action": "talk", "target": "rulo", "say": "Meow." },
         { "actor": "rulo", "target": "pepita", "emotion": "surprised", "intensity": 3 },
-        { "actor": "pia", "target": "rulo", "emotion": "happy", "intensity": 3, "together": true },
+        { "actor": "pia", "target": "rulo", "emotion": "happy", "intensity": 2, "together": true },
         { "actor": "tornillo", "action": "run", "variant": "panic", "to": "left" },
         { "actor": "tornillo", "action": "talk", "target": "pepita", "say": "Woof?!", "emotion": "surprised", "intensity": 2 }
       ]
@@ -262,7 +267,7 @@
             { "actor": "rulo", "action": "talk", "variant": "shout", "say": "Hot! Hot! HOT!", "emotion": "surprised", "intensity": 3 },
             { "actor": "rulo", "action": "jump", "variant": "spin" },
             { "actor": "pepita", "target": "rulo", "emotion": "neutral", "intensity": 2 },
-            { "actor": "pia", "action": "hug", "target": "rulo", "emotion": "happy", "intensity": 2 }
+            { "actor": "pia", "action": "hug", "target": "rulo", "emotion": "tender", "intensity": 2 }
           ]
         }
       ]
@@ -302,6 +307,6 @@
       "Endings champion, friends and dawn",
       "Pepita the cat reaching the summit first"
     ],
-    "comment": "Example 2 of TCIA 0.1.0: the same daredevil hero, requested in English."
+    "comment": "Example 2 of TCIA 0.2.0 (format 2, tone adventure): the same daredevil hero, requested in English."
   }
 }

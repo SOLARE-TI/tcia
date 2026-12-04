@@ -2,21 +2,22 @@
 
 ## What it is
 
-TCIA is a Claude Code skill that turns a story idea into **one self-contained .html file**: a 2D lowpoly cartoon animation with speech balloons and 2-3 interactive choices that lead to 3-4 endings. You give the plot, the scenes and the characters; Claude writes a short JSON script, a bundled validator checks it, and a fixed engine renders it. The look is a flat geometric cartoon: lowpoly characters and scenery with smooth silhouettes, well-joined limbs and light faceting, no gradients, moving with exaggerated, acrobatic action and comedy in every scene.
+TCIA is a Claude Code skill that turns a story idea into **one self-contained .html file**: a 2D cartoon animation with speech balloons and 2-3 interactive choices that lead to 3-4 endings. You give the plot, the scenes and the characters; Claude writes a short JSON script, a bundled validator checks it, and a fixed engine renders it. The look is a flat cartoon with smooth curved outlines and one flat shadow per part: characters and scenery with well-joined limbs and no gradients. The characters act the story's tone, each with a temperament of their own, and an automatic camera frames every moment.
 
 Leer en español: [README.es.md](README.es.md).
 
 ## Examples
 
-`examples/` holds five stories. Each folder has the script (`<slug>.tcia.json`), the built animation (`<slug>.html`) and the request that produced it (`request.txt`). Open any `examples/*/*.html` with a double-click in a desktop browser; it works offline.
+`examples/` holds six stories. Each folder has the script (`<slug>.tcia.json`), the built animation (`<slug>.html`) and the request that produced it (`request.txt`). Open any `examples/*/*.html` with a double-click in a desktop browser; it works offline.
 
 | Folder | Language | What it shows |
 |---|---|---|
-| `rulo-salta-la-ciudad` | Spanish | A daredevil kid, his sister and his dog in the city and the park: 5 scenes, 3 decisions, 4 endings |
-| `rulo-and-the-mountain-race` | English | The same kid races a friend up a mountain: 4 scenes, 2 decisions, 3 endings |
-| `test-people-actions` | Spanish | Test story: every person kind, action, variant, emotion and item |
-| `test-animals-places` | English | Test story: dogs, cats and a bird in every place, light and scenery piece |
-| `test-flow-max` | Portuguese | Test story: 12 scenes, 3 decisions with 3 options (27 paths), 4 endings |
+| `rulo-salta-la-ciudad` | Spanish | Comedy: a daredevil kid, his sister and his dog in the city and the park: 5 scenes, 3 decisions, 4 endings |
+| `rulo-and-the-mountain-race` | English | Adventure: the same kid races a friend up a mountain: 4 scenes, 2 decisions, 3 endings |
+| `lina-se-despide` | Spanish | Drama: a shy girl who is moving away says goodbye to her best friend, the park keeper and his dog: 4 scenes, 2 decisions, 3 endings |
+| `test-people-actions` | Spanish | Test story (comedy): every person kind, action, variant, emotion, temperament, shot and item |
+| `test-animals-places` | English | Test story (tender): dogs, cats and a bird in every place, light and scenery piece |
+| `test-flow-max` | Portuguese | Test story in the old script format 1: 12 scenes, 3 decisions with 3 options (27 paths), 4 endings |
 
 ## Install
 
@@ -71,7 +72,7 @@ Ask in plain words, in English or Spanish, or call `/tcia:tcia <idea>` in Claude
 
 > Make an interactive animated story: Nico, a daredevil boy with a green helmet, and his dog Rocky. Scene 1: in the park, Nico sees a new ramp. Scene 2: at sunset, he tries the jump.
 
-Claude asks one question only if something essential is missing (the plot, at least 2 scenes, the characters). It then writes `<slug>.tcia.json`, validates it, builds `<slug>.html` in your working folder and reports: where the files are, what it had to approximate, what it invented, the decision map, which choices lead to each ending, how long the story lasts and the gag of each scene.
+Claude asks one question only if something essential is missing (the plot, at least 2 scenes, the characters). It then writes `<slug>.tcia.json`, validates it, builds `<slug>.html` in your working folder and reports: where the files are, the tone and each character's temperament, what it had to approximate, what it invented, the decision map, which choices lead to each ending, how long the story lasts and the gag (or, in tender and dramatic stories, the dramatic moment) of each scene.
 
 ## What you can ask for
 
@@ -79,7 +80,10 @@ Claude asks one question only if something essential is missing (the plot, at le
 - **Places**: city, forest, beach, mountain, park, countryside, a room, or an empty stage, dressed with 34 scenery pieces (trees, rocks, buildings, houses, lamps, benches, furniture, water, sand, clouds...).
 - **Light**: day, sunset, dusk or indoor.
 - **Actions**: walk, run, jump, wave, talk, point, sit, pick up, give, fall, hug and think, with 34 variants (flip, backflip, spin, cartwheel, split, sprint, tiptoe, toss, faint...).
-- **Emotions**: happy, sad, angry, surprised, scared and neutral, at three intensities, always cartoonish: eyes that pop, jaws that drop, steam, tear streams.
+- **Tone**: comedy (the default), adventure, tender or drama. It sets how much the characters exaggerate. With comedy and adventure every scene has a gag; with tender and drama the acting is natural and an ending may be bittersweet, never cruel. Every tone is family friendly; horror becomes drama.
+- **Temperament** of each character: energetic, calm, shy, grumpy, proud or clumsy. It shows in how they stand, walk, fidget and look at the others.
+- **Emotions**: happy, sad, angry, surprised, scared, neutral, determined, tender and embarrassed, at three intensities: 1 natural, 2 clear, 3 caricature (eyes that pop, jaws that drop, steam, tear streams).
+- **Camera**: it frames each moment on its own and moves smoothly. You can ask for a wide shot, a medium shot or a close-up at a given moment.
 - **Objects**: ball, book, flower, letter, key, apple, gift, cup, map and phone.
 
 Anything outside this closed catalog is mapped to the closest thing and Claude tells you (a skateboard ride becomes a sprint, a horse becomes a large dog). Fantasy beings and robots are replaced by a real person or animal; if one is central to your story, Claude asks first.
@@ -88,7 +92,7 @@ Anything outside this closed catalog is mapped to the closest thing and Claude t
 
 - Desktop browsers only: a 16:9 stage scaled to the window. No layout for phones or tablets.
 - No audio, no narrator, no captions; characters speak and think in balloons.
-- Fixed side camera: no pans, zooms or cuts inside a scene.
+- Automatic camera: wide, medium or close shots with smooth moves; no cuts, free zooms or pans, and every scene ends on the whole stage.
 - Closed catalog: no new actions, kinds or pieces at request time.
 - 2-12 main scenes (yours, never added or removed), 2-3 decisions with 2-3 options, 3-4 endings.
 - Choices are remembered and decide the ending; branches always come back to the main story.
@@ -101,10 +105,10 @@ Anything outside this closed catalog is mapped to the closest thing and Claude t
 
 ## How it works
 
-1. **Script.** Claude writes only a JSON script in a fixed format: characters, sets, scenes made of beats (who does what, where, with which emotion and balloon), decisions and endings.
+1. **Script.** Claude writes only a JSON script in a fixed format: the tone, characters with their temperament, sets, scenes made of beats (who does what, where, with which emotion, balloon and, if needed, shot), decisions and endings.
 2. **Validator.** `scripts/validate.mjs` checks the format, the catalog ids, the texts, the staging of every scene and every combination of choices, and explains each problem so Claude can fix it.
 3. **Builder.** `scripts/build.mjs` injects the valid script into the engine and writes `<slug>.html` and `<slug>.tcia.json`.
-4. **Engine.** A fixed HTML template with inline JavaScript and SVG that draws and animates the story. It never changes per story and needs no network.
+4. **Engine.** A fixed HTML template with inline JavaScript and SVG that draws and animates the story: the characters act the tone and their temperament, and the camera frames each moment. It never changes per story and needs no network.
 
 ## Contributing
 

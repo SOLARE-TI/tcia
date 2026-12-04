@@ -1,6 +1,7 @@
 // Speech and thought balloons (D13.5). Built once per scene; each frame moves, scales and re-aims the tail.
+// Their shape is all curves (D4): a very rounded rectangle with a curved tail, or a cloud of bumps.
 import { clamp } from '../core.mjs';
-import { h, kg, pts, num, INK } from './svg.mjs';
+import { h, kg, pts, num, INK, cmdsD, roundedCmds } from './svg.mjs';
 
 export function balloonSize(lines, T) {
   let maxChars = 0;
@@ -11,20 +12,43 @@ export function balloonSize(lines, T) {
   };
 }
 
-// a cloud of round bumps (4 points each), so the outline reads soft (A74)
+// a cloud of round bumps: one curve per bump, between dips on an ellipse round the text (the bumps stay
+// inside balloonExtent)
 function bumpyCloud(w, hh) {
-  const out = [];
   const nb = Math.max(9, Math.round((w + hh) / 70));
-  const steps = 4;
+  const rx = w / 2 + 10;
+  const ry = hh / 2 + 10;
+  const at = (a, r) => [Math.cos(a) * rx * r, -hh / 2 + Math.sin(a) * ry * r];
+  const out = [['M'].concat(at(0, 1))];
   for (let j = 0; j < nb; j++) {
-    for (let i = 0; i < steps; i++) {
-      const u = i / steps;
-      const a = ((j + u) / nb) * Math.PI * 2;
-      const r = 1 + 0.11 * Math.sin(Math.PI * u);
-      out.push([Math.cos(a) * (w / 2 + 10) * r, -hh / 2 + Math.sin(a) * (hh / 2 + 10) * r]);
-    }
+    const a0 = (j / nb) * Math.PI * 2;
+    const a1 = ((j + 1) / nb) * Math.PI * 2;
+    // handles placed so the top of each bump reaches 1.09 of the ellipse
+    const R = (1.09 - 0.25 * Math.cos(Math.PI / nb)) / (0.75 * Math.cos((0.4 * Math.PI * 2) / nb));
+    out.push(['C'].concat(at(a0 + (a1 - a0) * 0.1, R), at(a1 - (a1 - a0) * 0.1, R), at(a1, 1)));
   }
+  out.push(['Z']);
   return out;
+}
+
+// a rectangle with very round corners (quarter ellipses of radius r)
+function roundBox(x0, y0, x1, y1, r) {
+  const K = 0.5523 * r;
+  return [['M', x0 + r, y0], ['L', x1 - r, y0], ['C', x1 - r + K, y0, x1, y0 + r - K, x1, y0 + r], ['L', x1, y1 - r], ['C', x1, y1 - r + K, x1 - r + K, y1, x1 - r, y1],
+    ['L', x0 + r, y1], ['C', x0 + r - K, y1, x0, y1 - r + K, x0, y1 - r], ['L', x0, y0 + r], ['C', x0, y0 + r - K, x0 + r - K, y0, x0 + r, y0], ['Z']];
+}
+
+// the speech tail: from its two base corners to the tip, both sides bowed the same way, so it curls
+function tailCmds(x, lx, ly) {
+  const bx = x;
+  const by = -4;
+  const len = Math.hypot(lx - bx, ly - by) || 1;
+  const nx = -(ly - by) / len;
+  const ny = (lx - bx) / len;
+  const bend = Math.min(40, len * 0.16) * (lx >= bx ? 1 : -1);
+  const c1 = [(x - 22 + lx) / 2 + nx * bend, (by + ly) / 2 + ny * bend];
+  const c2 = [(x + 22 + lx) / 2 + nx * bend, (by + ly) / 2 + ny * bend];
+  return [['M', x - 22, by], ['Q', c1[0], c1[1], lx, ly], ['Q', c2[0], c2[1], x + 22, by], ['Z']];
 }
 
 // local origin: bottom centre of the balloon body
@@ -41,14 +65,13 @@ export function buildBalloon(key, kind, lines, catalog) {
       c.k = key + ':dot' + i;
       kids.push(c);
     }
-    kids.push(h('polygon', { points: pts(bumpyCloud(w, hh)), fill: white, stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' }));
+    kids.push(h('path', { d: cmdsD(bumpyCloud(w, hh)), fill: white, stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' }));
   } else {
-    const tail = h('polygon', { points: '0,0 1,0 0,1', fill: white, stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' });
+    const tail = h('path', { d: 'M0,0L1,0L0,1Z', fill: white, stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' });
     tail.k = key + ':tail';
     kids.push(tail);
-    const c = 18;
-    kids.push(h('polygon', { points: pts([[-w / 2 + c, -hh], [w / 2 - c, -hh], [w / 2, -hh + c], [w / 2, -c], [w / 2 - c, 0], [-w / 2 + c, 0], [-w / 2, -c], [-w / 2, -hh + c]]), fill: white, stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' }));
-    const cover = h('polygon', { points: '0,0 1,0 0,1', fill: white });
+    kids.push(h('path', { d: cmdsD(roundBox(-w / 2, -hh, w / 2, 0, Math.min(46, hh * 0.42, w * 0.3))), fill: white, stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' }));
+    const cover = h('path', { d: 'M0,0L1,0L0,1Z', fill: white });
     cover.k = key + ':cover';
     kids.push(cover);
   }
@@ -172,8 +195,10 @@ export function placeBalloon(node, kind, plan, off, head, age, left, out) {
     for (let i = 0; i < 3; i++) out[key + ':dot' + i] = { cx: num(g.dots[i][0]), cy: num(g.dots[i][1]) };
   } else {
     const x = b[0];
-    out[key + ':tail'] = { points: pts([[x - 22, -4], [x + 22, -4], [lx, ly]]) };
-    out[key + ':cover'] = { points: pts([[x - 19, -7], [x + 19, -7], [x + 17, 2], [x - 17, 2]]) };
+    // TODO(0.2-dibujo): points repeats the tail's base corners and tip for the tests that still read the tip
+    // there (composition.test.mjs:36 and fluidity.test.mjs:34, fronts C and B); drop it once they read d.
+    out[key + ':tail'] = { d: cmdsD(tailCmds(x, lx, ly)), points: pts([[x - 22, -4], [x + 22, -4], [lx, ly]]) };
+    out[key + ':cover'] = { d: cmdsD(roundedCmds([[x - 19, -7], [x + 19, -7], [x + 17, 2], [x - 17, 2]], 3)) };
   }
   node.lastPlan = { g, s };
 }

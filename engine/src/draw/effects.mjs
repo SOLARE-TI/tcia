@@ -1,21 +1,31 @@
 // Emotion effects (catalog.effects) and comic secondary effects (dust, speed lines, skids, dizzy stars...).
-// Everything is built once per scene; each frame only moves, scales or shows/hides particles.
+// Everything is built once per scene, with curves (D4); each frame only moves, scales or shows/hides particles.
 import { clamp, lerp, smooth, TAU } from '../core.mjs';
-import { h, kg, part, paint, ngon, INK, num, pts, ribbon, inkLine, mix } from './svg.mjs';
+import { h, kg, part, paint, INK, num, inkLine, mix, smoothCmds, ellipseCmds, tubeCmds, cmdsD } from './svg.mjs';
 
-
-export function star4(cx, cy, R, r) {
-  const out = [];
-  for (let i = 0; i < 8; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 4;
-    const rr = i % 2 ? r : R;
-    out.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+// a four-pointed sparkle: its sides are curves bowed inwards between the tips (sx, sy stretch the tips)
+export function star4(cx, cy, R, r, sx, sy) {
+  const tip = (i) => { const a = -Math.PI / 2 + (i * Math.PI) / 2; return [cx + Math.cos(a) * R * (sx || 1), cy + Math.sin(a) * R * (sy || 1)]; };
+  const out = [['M'].concat(tip(0))];
+  for (let i = 0; i < 4; i++) {
+    const a = -Math.PI / 4 + (i * Math.PI) / 2;
+    const t = tip(i + 1);
+    out.push(['Q', cx + Math.cos(a) * r, cy + Math.sin(a) * r, t[0], t[1]]);
   }
+  out.push(['Z']);
   return out;
 }
 
+// a drop: round below, pointed above
 export function dropPoly(cx, cy, s) {
-  return [[cx, cy - s * 1.3], [cx + s * 0.55, cy - s * 0.2], [cx + s * 0.6, cy + s * 0.35], [cx + s * 0.25, cy + s * 0.7], [cx - s * 0.25, cy + s * 0.7], [cx - s * 0.6, cy + s * 0.35], [cx - s * 0.55, cy - s * 0.2]];
+  return smoothCmds([[cx, cy - s * 1.3], [cx + s * 0.42, cy - s * 0.32], [cx + s * 0.62, cy + s * 0.28], [cx + s * 0.3, cy + s * 0.68], [cx - s * 0.3, cy + s * 0.68], [cx - s * 0.62, cy + s * 0.28], [cx - s * 0.42, cy - s * 0.32]], true, null, [0]);
+}
+
+// a puff of smoke, steam or dust: a round cloud of n bumps
+function puff(rx, ry, n) {
+  const k = [];
+  for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n; const f = i % 2 ? 0.84 : 1.04; k.push([Math.cos(a) * rx * f, Math.sin(a) * ry * f]); }
+  return smoothCmds(k, true);
 }
 
 function tf(x, y, s, rot) {
@@ -90,7 +100,7 @@ const HEAD_FX = {
             const u = i / 6;
             ptsA.push([e[0] + dir * (F.r * 0.15 + u * len), e[1] + F.r * 0.05 - Math.sin(u * Math.PI * 0.8) * F.r * 0.35 + u * u * F.r * 0.9]);
           }
-          const rb = ribbon(ptsA, ptsA.map((_, i) => F.r * (0.13 + 0.06 * (i / 6))));
+          const rb = tubeCmds(ptsA, ptsA.map((_, i) => F.r * (0.065 + 0.03 * (i / 6))));
           const g = kg(F.pre + 'stream' + side + f, { display: 'none' }, [part('stream', rb, C.water, { flat: true, flatTone: 1, sw: 3 }), part('streamdrops', dropPoly(ptsA[6][0] + dir * F.r * 0.1, ptsA[6][1] + F.r * 0.15, F.r * 0.08), C.water, { flat: true, flatTone: 0, sw: 2 })]);
           kids.push(g);
         }
@@ -124,7 +134,7 @@ const HEAD_FX = {
   steam: {
     build(F, C) {
       const kids = [];
-      for (let i = 0; i < 3; i++) kids.push(kg(F.pre + 'steam' + i, { display: 'none' }, [part('steam', ngon(0, 0, F.r * 0.26, F.r * 0.2, 7), C.steam, { sw: 3 })]));
+      for (let i = 0; i < 3; i++) kids.push(kg(F.pre + 'steam' + i, { display: 'none' }, [part('steam', puff(F.r * 0.26, F.r * 0.2, 4), C.steam, { sw: 3 })]));
       return kids;
     },
     anim(F, s, out) {
@@ -156,9 +166,9 @@ const HEAD_FX = {
   jaw_drop: {
     build(F, C) {
       const g = kg(F.pre + 'jaw', { display: 'none' }, []);
-      const mouth = h('polygon', { points: '0,0 1,0 1,1', fill: C.mouth[2], stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' });
+      const mouth = h('path', { d: 'M0,0L1,0L1,1Z', fill: C.mouth[2], stroke: INK, 'stroke-width': '4', 'stroke-linejoin': 'round' });
       mouth.k = F.pre + 'jawpoly';
-      const tongue = h('polygon', { points: '0,0 1,0 1,1', fill: C.mouth[0] });
+      const tongue = h('path', { d: 'M0,0L1,0L1,1Z', fill: C.mouth[0] });
       tongue.k = F.pre + 'jawtongue';
       g.children.push(h('g', { 'data-part': 'jaw' }, [mouth, tongue]));
       return [g];
@@ -172,11 +182,13 @@ const HEAD_FX = {
       const len = Math.max(4, open * maxLen);
       const m = F.mouth;
       const w = F.r * 0.32;
-      const P = [[m[0] - w, m[1] - F.r * 0.06], [m[0] + w, m[1] - F.r * 0.06], [m[0] + w * 0.8, m[1] + len], [m[0] - w * 0.8, m[1] + len]];
-      const T = [[m[0] - w * 0.55, m[1] + len * 0.9], [m[0], m[1] + len * 0.72], [m[0] + w * 0.55, m[1] + len * 0.9]];
+      // the open jaw: a long rounded mouth with the tongue lying at its bottom
+      const top = m[1] - F.r * 0.06;
+      const P = [[m[0] - w, top], [m[0], top + Math.min(6, len * 0.1)], [m[0] + w, top], [m[0] + w * 0.86, top + len * 0.6], [m[0] + w * 0.6, m[1] + len], [m[0] - w * 0.6, m[1] + len], [m[0] - w * 0.86, top + len * 0.6]];
+      const T = [[m[0] - w * 0.6, m[1] + len * 0.96], [m[0] - w * 0.3, m[1] + len * 0.76], [m[0] + w * 0.3, m[1] + len * 0.76], [m[0] + w * 0.6, m[1] + len * 0.96]];
       out[k] = { display: null };
-      out[F.pre + 'jawpoly'] = { points: pts(P) };
-      out[F.pre + 'jawtongue'] = { points: pts(T) };
+      out[F.pre + 'jawpoly'] = { d: cmdsD(smoothCmds(P, true)) };
+      out[F.pre + 'jawtongue'] = { d: cmdsD(smoothCmds(T, true, null, [0, 3])) };
     }
   },
   eyes_pop: {
@@ -188,7 +200,7 @@ const HEAD_FX = {
         const stalk = inkLine([[0, 0], [1, 0]], Math.max(3, er * 0.25), mix(C.white[2], INK, 0.2));
         stalk.k = F.pre + 'stalk' + i;
         const ball = kg(F.pre + 'ball' + i, {}, [
-          h('polygon', { points: pts(ngon(0, 0, er, er * 1.1, 10)), fill: C.white[0], stroke: INK, 'stroke-width': num(Math.max(3, er * 0.15)), 'stroke-linejoin': 'round' }),
+          h('path', { d: cmdsD(ellipseCmds(0, 0, er, er * 1.1)), fill: C.white[0], stroke: INK, 'stroke-width': num(Math.max(3, er * 0.15)), 'stroke-linejoin': 'round' }),
           h('circle', { cx: num(er * 0.2), cy: '0', r: num(Math.min(14, er * 0.35)), fill: INK })
         ]);
         const g = kg(F.pre + 'pop' + i, { display: 'none', transform: tf(e[0], e[1]) }, [stalk, ball]);
@@ -206,21 +218,22 @@ const HEAD_FX = {
         const d = ext * F.r * (0.9 + 0.4 * s.amp);
         out[k] = { display: null };
         out[F.pre + 'ball' + i] = { transform: tf(d, -d * 0.15, 0.6 + 0.4 * ext) };
-        out[F.pre + 'stalk' + i] = { points: pts([[0, 0], [d, -d * 0.15]]) };
+        out[F.pre + 'stalk' + i] = { d: 'M0,0L' + num(d) + ',' + num(-d * 0.15) };
       }
     }
   },
   hair_stand: {
     build(F, C) {
+      // tufts standing on end: soft spikes
       const sp = [];
       const n = 7;
       for (let i = 0; i <= n; i++) {
         const x = -F.w * 0.9 + (i * F.w * 1.8) / n;
         sp.push([x, 0]);
-        if (i < n) sp.push([x + F.w * 0.13, -F.r * (1.0 + 0.25 * (i % 2))]);
+        if (i < n) sp.push([x + F.w * 0.1, -F.r * (0.6 + 0.12 * (i % 2))], [x + F.w * 0.14, -F.r * (1.0 + 0.25 * (i % 2))], [x + F.w * 0.18, -F.r * (0.55 + 0.12 * (i % 2))]);
       }
-      sp.push([F.w * 0.9, F.r * 0.15], [-F.w * 0.9, F.r * 0.15]);
-      const g = kg(F.pre + 'hairup', { display: 'none' }, [part('hair_stand', sp, F.hair, { sw: 3.5 })]);
+      sp.push([F.w * 0.9, F.r * 0.15], [0, F.r * 0.2], [-F.w * 0.9, F.r * 0.15]);
+      const g = kg(F.pre + 'hairup', { display: 'none' }, [part('hair_stand', sp, F.hair, { sw: 3.5, tension: 0.4 })]);
       return [g];
     },
     anim(F, s, out) {
@@ -236,7 +249,7 @@ const HEAD_FX = {
       const lines = [];
       for (let i = 0; i < 4; i++) {
         const x = -F.w * 0.45 + i * F.w * 0.3;
-        lines.push(h('polygon', { points: pts([[x - 3, -F.r * 0.85], [x + 3, -F.r * 0.85], [x + 2, -F.r * (0.5 - (i % 2) * 0.1)], [x - 2, -F.r * (0.5 - (i % 2) * 0.1)]]), fill: C.gloom[1] }));
+        lines.push(h('path', { d: cmdsD(tubeCmds([[x, -F.r * 0.85], [x, -F.r * (0.5 - (i % 2) * 0.1)]], [3, 2])), fill: C.gloom[1] }));
       }
       const g = kg(F.pre + 'gloom', { display: 'none', opacity: '0.7' }, lines);
       g.attrs['data-part'] = 'gloom';
@@ -283,6 +296,11 @@ const HEAD_FX = {
   pale_face: {
     build() { return []; },
     anim(F, s, out) { out[F.pre + 'pale'] = { display: s.on ? null : 'none' }; }
+  },
+  blush: {
+    // the two ovals live in the head, under the eyes (built by the rig); they glow softly
+    build() { return []; },
+    anim(F, s, out) { out[F.pre + 'blush'] = { display: s.on ? null : 'none', opacity: s.on ? num(0.82 + 0.18 * Math.sin(s.t * 4)) : null }; }
   }
 };
 
@@ -312,12 +330,12 @@ export function buildMotionFx(pre, M, ctx) {
   for (let i = 0; i < 4; i++) {
     const y = -M.H * (0.25 + i * 0.17);
     const l = M.H * (0.35 + (i % 2) * 0.2);
-    speed.push(h('polygon', { points: pts([[-M.H * 0.3, y - 3], [-M.H * 0.3 - l, y - 1.5], [-M.H * 0.3 - l, y + 1.5], [-M.H * 0.3, y + 3]]), fill: C.white[0], stroke: INK, 'stroke-width': '2' }));
+    speed.push(h('path', { d: cmdsD(tubeCmds([[-M.H * 0.3, y], [-M.H * 0.3 - l, y]], [3, 1.5])), fill: C.white[0], stroke: INK, 'stroke-width': '2' }));
   }
   const sg = kg(pre + 'speed', { display: 'none', 'data-fx': 'speed_lines' }, speed);
   sg.attrs['data-part'] = 'speedlines';
   kids.push(sg);
-  for (let i = 0; i < 3; i++) kids.push(kg(pre + 'dust' + i, { display: 'none', 'data-fx': 'dust' }, [part('dust', ngon(0, 0, M.H * 0.09, M.H * 0.07, 7), C.dust, { sw: 3 })]));
+  for (let i = 0; i < 3; i++) kids.push(kg(pre + 'dust' + i, { display: 'none', 'data-fx': 'dust' }, [part('dust', puff(M.H * 0.09, M.H * 0.07, 4), C.dust, { sw: 3 })]));
   const skid = kg(pre + 'skid', { display: 'none', 'data-fx': 'skid' }, [inkLine([[-M.H * 0.1, -3], [-M.H * 0.7, -3]], 4), inkLine([[-M.H * 0.15, -12], [-M.H * 0.55, -12]], 3)]);
   skid.attrs['data-part'] = 'skid';
   kids.push(skid);
@@ -333,13 +351,13 @@ export function buildMotionFx(pre, M, ctx) {
   for (let i = 0; i < 3; i++) {
     const r = M.H * (0.12 + i * 0.07);
     const arc = [];
-    for (let j = 0; j <= 4; j++) { const a = -0.6 + (j / 4) * 1.2; arc.push([Math.cos(a) * r, Math.sin(a) * r]); }
+    for (let j = 0; j <= 2; j++) { const a = -0.6 + (j / 2) * 1.2; arc.push([Math.cos(a) * r, Math.sin(a) * r]); }
     bark.push(inkLine(arc, 4));
   }
   const bg = kg(pre + 'bark', { display: 'none' }, bark);
   bg.attrs['data-part'] = 'barklines';
   kids.push(bg);
-  const impact = kg(pre + 'impact', { display: 'none', 'data-fx': 'dust' }, [part('impact', star4(0, 0, M.H * 0.18, M.H * 0.06).map((p, i) => (i % 2 ? p : [p[0] * 1.6, p[1] * 0.7])), C.white, { flat: true, flatTone: 0, sw: 3 })]);
+  const impact = kg(pre + 'impact', { display: 'none', 'data-fx': 'dust' }, [part('impact', star4(0, 0, M.H * 0.18, M.H * 0.06, 1.6, 0.7), C.white, { flat: true, flatTone: 0, sw: 3 })]);
   kids.push(impact);
   for (let i = 0; i < 3; i++) kids.push(kg(pre + 'dizzy' + i, { display: 'none', 'data-fx': 'dizzy' }, [part('dizzy', star4(0, 0, M.R * 0.3, M.R * 0.11), C.star, { flat: true, flatTone: 0, sw: 3 })]));
   for (let i = 0; i < 3; i++) kids.push(kg(pre + 'idea' + i, { display: 'none', 'data-fx': 'sparkles' }, [part('idea', star4(0, 0, M.R * (i ? 0.25 : 0.5), M.R * (i ? 0.07 : 0.13)), C.star, { flat: true, flatTone: 0, sw: 3.5 })]));

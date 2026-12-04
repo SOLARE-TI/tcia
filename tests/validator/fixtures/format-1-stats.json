@@ -1,0 +1,769 @@
+{
+  "tests/validator/fixtures/good/beach-animals.tcia.json": {
+    "mainScenes": 2,
+    "branchScenes": 0,
+    "endingScenes": 3,
+    "decisions": 2,
+    "endings": 3,
+    "paths": 4,
+    "secondsMin": 16.9,
+    "secondsMax": 18.8,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "again",
+          "d2": "swim"
+        },
+        "ending": "splash",
+        "seconds": 16.9
+      },
+      {
+        "choices": {
+          "d1": "again",
+          "d2": "dig"
+        },
+        "ending": "digger",
+        "seconds": 18.8
+      },
+      {
+        "choices": {
+          "d1": "nap",
+          "d2": "swim"
+        },
+        "ending": "splash",
+        "seconds": 16.9
+      },
+      {
+        "choices": {
+          "d1": "nap",
+          "d2": "dig"
+        },
+        "ending": "sleepy",
+        "seconds": 18.3
+      }
+    ],
+    "endingsReach": {
+      "splash": 2,
+      "sleepy": 1,
+      "digger": 1
+    }
+  },
+  "tests/validator/fixtures/good/contract-example-format-1.tcia.json": {
+    "mainScenes": 2,
+    "branchScenes": 1,
+    "endingScenes": 3,
+    "decisions": 2,
+    "endings": 3,
+    "paths": 4,
+    "secondsMin": 16.855,
+    "secondsMax": 22.855,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "flip",
+          "d2": "again"
+        },
+        "ending": "legend",
+        "seconds": 22.815
+      },
+      {
+        "choices": {
+          "d1": "flip",
+          "d2": "rest"
+        },
+        "ending": "brave",
+        "seconds": 22.855
+      },
+      {
+        "choices": {
+          "d1": "safe",
+          "d2": "again"
+        },
+        "ending": "brave",
+        "seconds": 16.855
+      },
+      {
+        "choices": {
+          "d1": "safe",
+          "d2": "rest"
+        },
+        "ending": "buddies",
+        "seconds": 20.785
+      }
+    ],
+    "endingsReach": {
+      "legend": 1,
+      "brave": 2,
+      "buddies": 1
+    }
+  },
+  "tests/validator/fixtures/good/entrances.tcia.json": {
+    "mainScenes": 2,
+    "branchScenes": 1,
+    "endingScenes": 3,
+    "decisions": 2,
+    "endings": 3,
+    "paths": 4,
+    "secondsMin": 20.583,
+    "secondsMax": 25.233,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "follow",
+          "d2": "home"
+        },
+        "ending": "home",
+        "seconds": 25.233
+      },
+      {
+        "choices": {
+          "d1": "follow",
+          "d2": "stay"
+        },
+        "ending": "lap",
+        "seconds": 25.036
+      },
+      {
+        "choices": {
+          "d1": "wait",
+          "d2": "home"
+        },
+        "ending": "patient",
+        "seconds": 20.583
+      },
+      {
+        "choices": {
+          "d1": "wait",
+          "d2": "stay"
+        },
+        "ending": "patient",
+        "seconds": 20.583
+      }
+    ],
+    "endingsReach": {
+      "patient": 2,
+      "home": 1,
+      "lap": 1
+    }
+  },
+  "tests/validator/fixtures/good/items-and-seats.tcia.json": {
+    "mainScenes": 2,
+    "branchScenes": 1,
+    "endingScenes": 3,
+    "decisions": 2,
+    "endings": 3,
+    "paths": 4,
+    "secondsMin": 21.119,
+    "secondsMax": 25.65,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "stay",
+          "d2": "hug"
+        },
+        "ending": "cozy",
+        "seconds": 25.415
+      },
+      {
+        "choices": {
+          "d1": "stay",
+          "d2": "read"
+        },
+        "ending": "bookworm",
+        "seconds": 25.65
+      },
+      {
+        "choices": {
+          "d1": "go",
+          "d2": "hug"
+        },
+        "ending": "out",
+        "seconds": 21.119
+      },
+      {
+        "choices": {
+          "d1": "go",
+          "d2": "read"
+        },
+        "ending": "bookworm",
+        "seconds": 21.35
+      }
+    ],
+    "endingsReach": {
+      "cozy": 1,
+      "bookworm": 2,
+      "out": 1
+    }
+  },
+  "tests/validator/fixtures/good/portuguese-ui.tcia.json": {
+    "mainScenes": 2,
+    "branchScenes": 0,
+    "endingScenes": 3,
+    "decisions": 2,
+    "endings": 3,
+    "paths": 4,
+    "secondsMin": 11.49,
+    "secondsMax": 12.59,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "corre",
+          "d2": "brinca"
+        },
+        "ending": "amigos",
+        "seconds": 12.39
+      },
+      {
+        "choices": {
+          "d1": "corre",
+          "d2": "dorme"
+        },
+        "ending": "amigos",
+        "seconds": 12.39
+      },
+      {
+        "choices": {
+          "d1": "espera",
+          "d2": "brinca"
+        },
+        "ending": "jogo",
+        "seconds": 11.49
+      },
+      {
+        "choices": {
+          "d1": "espera",
+          "d2": "dorme"
+        },
+        "ending": "sesta",
+        "seconds": 12.59
+      }
+    ],
+    "endingsReach": {
+      "amigos": 2,
+      "sesta": 1,
+      "jogo": 1
+    }
+  },
+  "tests/validator/fixtures/good/three-by-three.tcia.json": {
+    "mainScenes": 3,
+    "branchScenes": 4,
+    "endingScenes": 4,
+    "decisions": 3,
+    "endings": 4,
+    "paths": 27,
+    "secondsMin": 13.725,
+    "secondsMax": 25.582,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "a",
+          "d3": "a"
+        },
+        "ending": "campeones",
+        "seconds": 17.175
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "a",
+          "d3": "b"
+        },
+        "ending": "campeones",
+        "seconds": 17.175
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "a",
+          "d3": "c"
+        },
+        "ending": "campeones",
+        "seconds": 17.175
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "b",
+          "d3": "a"
+        },
+        "ending": "risas",
+        "seconds": 20.03
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "b",
+          "d3": "b"
+        },
+        "ending": "merienda",
+        "seconds": 21.225
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "b",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 21.225
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "c",
+          "d3": "a"
+        },
+        "ending": "risas",
+        "seconds": 17.23
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "c",
+          "d3": "b"
+        },
+        "ending": "merienda",
+        "seconds": 18.425
+      },
+      {
+        "choices": {
+          "d1": "a",
+          "d2": "c",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 18.425
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "a",
+          "d3": "a"
+        },
+        "ending": "risas",
+        "seconds": 14.03
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "a",
+          "d3": "b"
+        },
+        "ending": "siesta",
+        "seconds": 13.725
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "a",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 15.225
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "b",
+          "d3": "a"
+        },
+        "ending": "siesta",
+        "seconds": 16.525
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "b",
+          "d3": "b"
+        },
+        "ending": "siesta",
+        "seconds": 16.525
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "b",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 18.025
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "c",
+          "d3": "a"
+        },
+        "ending": "siesta",
+        "seconds": 13.725
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "c",
+          "d3": "b"
+        },
+        "ending": "siesta",
+        "seconds": 13.725
+      },
+      {
+        "choices": {
+          "d1": "b",
+          "d2": "c",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 15.225
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "a",
+          "d3": "a"
+        },
+        "ending": "risas",
+        "seconds": 21.587
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "a",
+          "d3": "b"
+        },
+        "ending": "merienda",
+        "seconds": 22.782
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "a",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 22.782
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "b",
+          "d3": "a"
+        },
+        "ending": "merienda",
+        "seconds": 25.582
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "b",
+          "d3": "b"
+        },
+        "ending": "merienda",
+        "seconds": 25.582
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "b",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 25.582
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "c",
+          "d3": "a"
+        },
+        "ending": "merienda",
+        "seconds": 22.782
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "c",
+          "d3": "b"
+        },
+        "ending": "merienda",
+        "seconds": 22.782
+      },
+      {
+        "choices": {
+          "d1": "c",
+          "d2": "c",
+          "d3": "c"
+        },
+        "ending": "merienda",
+        "seconds": 22.782
+      }
+    ],
+    "endingsReach": {
+      "campeones": 3,
+      "risas": 4,
+      "merienda": 15,
+      "siesta": 5
+    }
+  },
+  "examples/test-flow-max/test-flow-max.tcia.json": {
+    "mainScenes": 12,
+    "branchScenes": 5,
+    "endingScenes": 4,
+    "decisions": 3,
+    "endings": 4,
+    "paths": 27,
+    "secondsMin": 61.382,
+    "secondsMax": 79.837,
+    "outcomes": [
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "castelo",
+          "d3": "historias"
+        },
+        "ending": "festa",
+        "seconds": 66.872
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "castelo",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 71.507
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "castelo",
+          "d3": "cama"
+        },
+        "ending": "festa",
+        "seconds": 66.872
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "nadar",
+          "d3": "historias"
+        },
+        "ending": "calma",
+        "seconds": 61.382
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "nadar",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 65.532
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "nadar",
+          "d3": "cama"
+        },
+        "ending": "ronco",
+        "seconds": 61.407
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "dormir",
+          "d3": "historias"
+        },
+        "ending": "calma",
+        "seconds": 61.382
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "dormir",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 65.532
+      },
+      {
+        "choices": {
+          "d1": "correr",
+          "d2": "dormir",
+          "d3": "cama"
+        },
+        "ending": "ronco",
+        "seconds": 61.407
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "castelo",
+          "d3": "historias"
+        },
+        "ending": "festa",
+        "seconds": 71.232
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "castelo",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 75.867
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "castelo",
+          "d3": "cama"
+        },
+        "ending": "festa",
+        "seconds": 71.232
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "nadar",
+          "d3": "historias"
+        },
+        "ending": "calma",
+        "seconds": 65.742
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "nadar",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 69.892
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "nadar",
+          "d3": "cama"
+        },
+        "ending": "ronco",
+        "seconds": 65.767
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "dormir",
+          "d3": "historias"
+        },
+        "ending": "calma",
+        "seconds": 65.742
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "dormir",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 69.892
+      },
+      {
+        "choices": {
+          "d1": "ape",
+          "d2": "dormir",
+          "d3": "cama"
+        },
+        "ending": "ronco",
+        "seconds": 65.767
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "castelo",
+          "d3": "historias"
+        },
+        "ending": "festa",
+        "seconds": 75.202
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "castelo",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 79.837
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "castelo",
+          "d3": "cama"
+        },
+        "ending": "festa",
+        "seconds": 75.202
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "nadar",
+          "d3": "historias"
+        },
+        "ending": "heroi",
+        "seconds": 69.272
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "nadar",
+          "d3": "fotos"
+        },
+        "ending": "heroi",
+        "seconds": 73.907
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "nadar",
+          "d3": "cama"
+        },
+        "ending": "heroi",
+        "seconds": 69.272
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "dormir",
+          "d3": "historias"
+        },
+        "ending": "calma",
+        "seconds": 69.712
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "dormir",
+          "d3": "fotos"
+        },
+        "ending": "festa",
+        "seconds": 73.862
+      },
+      {
+        "choices": {
+          "d1": "atalho",
+          "d2": "dormir",
+          "d3": "cama"
+        },
+        "ending": "ronco",
+        "seconds": 69.737
+      }
+    ],
+    "endingsReach": {
+      "heroi": 3,
+      "festa": 14,
+      "calma": 5,
+      "ronco": 5
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "$comment": "TCIA closed catalog, format 1. CONTRACT FILE: the engine, the validator and the skill read it; nobody edits it without a new spec. Every id is snake_case English. Aliases (es/en) are matched after normalization: Unicode NFKD, strip combining marks, lowercase, replace every character that is not a-z or 0-9 with a space, collapse runs of spaces, trim. Ids are compared with the same normalization (pick_up -> 'pick up'). Tones are always [light, base, shade].",
-  "catalogVersion": 1,
-  "format": 1,
+  "$comment": "TCIA closed catalog, format 2 (scripts in format 1 are still accepted). CONTRACT FILE: the engine, the validator and the skill read it; nobody edits it without a new spec. Every id is snake_case English. Aliases (es/en) are matched after normalization: Unicode NFKD, strip combining marks, lowercase, replace every character that is not a-z or 0-9 with a space, collapse runs of spaces, trim. Ids are compared with the same normalization (pick_up -> 'pick up'). Tones are always [light, base, shade].",
+  "catalogVersion": 2,
+  "format": 2,
 
   "stage": {
     "viewBox": [0, 0, 1920, 1080],
@@ -333,55 +333,55 @@
 
   "kinds": {
     "man": {
-      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height",
+      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height", "temperament": "calm",
       "heightPx": { "short": 480, "medium": 540, "tall": 600 },
       "defaults": { "hair": "short", "hair_color": "dark_brown" },
       "aliases": { "es": ["hombre", "señor", "papá", "padre", "tío", "profesor", "adulto"], "en": ["guy", "dad", "father", "uncle", "gentleman", "adult man"] }
     },
     "woman": {
-      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height",
+      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height", "temperament": "calm",
       "heightPx": { "short": 460, "medium": 520, "tall": 580 },
       "defaults": { "hair": "long", "hair_color": "brown" },
       "aliases": { "es": ["mujer", "señora", "mamá", "madre", "tía", "profesora", "adulta"], "en": ["lady", "mom", "mum", "mother", "aunt", "adult woman"] }
     },
     "boy": {
-      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height",
+      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height", "temperament": "energetic",
       "heightPx": { "short": 320, "medium": 360, "tall": 410 },
       "defaults": { "hair": "short", "outfit": "tee_shorts" },
       "aliases": { "es": ["niño", "chico", "muchacho", "nene", "pelado", "chamo"], "en": ["young boy", "schoolboy", "lad"] }
     },
     "girl": {
-      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height",
+      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height", "temperament": "energetic",
       "heightPx": { "short": 310, "medium": 350, "tall": 400 },
       "defaults": { "hair": "ponytail", "outfit": "skirt_top" },
       "aliases": { "es": ["niña", "chica", "muchacha", "nena", "peladita"], "en": ["young girl", "schoolgirl", "lass"] }
     },
     "old_man": {
-      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height",
+      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height", "temperament": "calm",
       "heightPx": { "short": 440, "medium": 490, "tall": 540 },
       "defaults": { "hair": "bald", "hair_color": "gray", "outfit": "sweater_pants" },
       "aliases": { "es": ["anciano", "abuelo", "viejito", "señor mayor"], "en": ["grandpa", "grandfather", "elderly man", "senior man"] }
     },
     "old_woman": {
-      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height",
+      "group": "person", "rig": "biped", "attributeSet": "person", "heightBy": "height", "temperament": "calm",
       "heightPx": { "short": 420, "medium": 470, "tall": 520 },
       "defaults": { "hair": "bun", "hair_color": "white", "outfit": "dress" },
       "aliases": { "es": ["anciana", "abuela", "viejita", "señora mayor"], "en": ["grandma", "granny", "grandmother", "elderly woman"] }
     },
     "dog": {
-      "group": "animal", "rig": "quadruped", "attributeSet": "dog", "heightBy": "size",
+      "group": "animal", "rig": "quadruped", "attributeSet": "dog", "heightBy": "size", "temperament": "energetic",
       "heightPx": { "small": 150, "medium": 210, "large": 290 },
       "defaults": {},
       "aliases": { "es": ["perro", "perrito", "cachorro", "can"], "en": ["puppy", "doggy", "hound"] }
     },
     "cat": {
-      "group": "animal", "rig": "quadruped", "attributeSet": "cat", "heightBy": "size",
+      "group": "animal", "rig": "quadruped", "attributeSet": "cat", "heightBy": "size", "temperament": "calm",
       "heightPx": { "small": 130, "medium": 170 },
       "defaults": {},
       "aliases": { "es": ["gato", "gatito", "minino", "michi"], "en": ["kitten", "kitty"] }
     },
     "bird": {
-      "group": "animal", "rig": "bird", "attributeSet": "bird", "heightBy": "size",
+      "group": "animal", "rig": "bird", "attributeSet": "bird", "heightBy": "size", "temperament": "energetic",
       "heightPx": { "small": 80, "medium": 120 },
       "defaults": {},
       "aliases": { "es": ["pájaro", "ave", "pajarito", "loro", "paloma", "canario"], "en": ["parrot", "pigeon", "canary", "sparrow", "songbird"] }
@@ -732,10 +732,78 @@
     }
   },
 
+  "tones": {
+    "comedy": {
+      "aliases": { "es": ["comedia", "cómico", "cómica", "chistoso", "gracioso", "divertido", "de risa"], "en": ["funny", "comic", "comical", "humor", "humour", "hilarious"] },
+      "exaggeration": 1, "cartoonEffects": "all", "gagEveryScene": true,
+      "description": "Made to laugh. Full cartoon exaggeration: squash and stretch, takes and every comic effect. Every scene has a gag."
+    },
+    "adventure": {
+      "aliases": { "es": ["aventura", "aventuras", "acción", "emocionante", "épico", "épica"], "en": ["action", "exciting", "epic", "quest", "thrilling"] },
+      "exaggeration": 0.75, "cartoonEffects": "intensity3", "gagEveryScene": true,
+      "description": "Challenges and feats with a light touch. Less squash; cartoon effects only at intensity 3. Every scene has a gag."
+    },
+    "tender": {
+      "aliases": { "es": ["tierno", "tierna", "emotivo", "dulce", "conmovedor", "romántico", "familiar"], "en": ["sweet", "heartwarming", "touching", "gentle", "romantic", "wholesome"] },
+      "exaggeration": 0.5, "cartoonEffects": "none", "gagEveryScene": false,
+      "description": "Warmth, friendship and family. Soft, natural acting; no cartoon effects. Gags are optional."
+    },
+    "drama": {
+      "aliases": { "es": ["dramático", "dramática", "serio", "triste", "nostálgico", "melancólico"], "en": ["dramatic", "serious", "sad", "bittersweet", "moving", "melancholic"] },
+      "exaggeration": 0.4, "cartoonEffects": "none", "gagEveryScene": false,
+      "description": "Loss, farewells or serious conflict, always family friendly. Restrained acting; no cartoon effects. Gags are optional."
+    }
+  },
+
+  "temperaments": {
+    "energetic": {
+      "aliases": { "es": ["enérgico", "enérgica", "inquieto", "inquieta", "hiperactivo", "activo", "activa", "temerario", "temeraria", "atrevido", "atrevida"], "en": ["lively", "hyper", "restless", "bold", "daring", "active"] },
+      "description": "Quick, big gestures and a bouncy walk; shifts weight, taps a foot and looks around often."
+    },
+    "calm": {
+      "aliases": { "es": ["tranquilo", "tranquila", "sereno", "serena", "pausado", "pausada", "sabio", "sabia", "relajado", "relajada"], "en": ["serene", "relaxed", "steady", "wise", "easygoing", "laid back"] },
+      "description": "Small, slow gestures and a smooth walk; few tics, slow breathing, a steady gaze."
+    },
+    "shy": {
+      "aliases": { "es": ["tímido", "tímida", "retraído", "retraída", "callado", "callada", "inseguro", "insegura", "vergonzoso", "vergonzosa"], "en": ["timid", "bashful", "quiet", "reserved", "insecure"] },
+      "description": "Head low, hands together, short steps; looks at others and then looks away."
+    },
+    "grumpy": {
+      "aliases": { "es": ["gruñón", "gruñona", "cascarrabias", "malhumorado", "malhumorada", "refunfuñón", "huraño", "huraña"], "en": ["grouchy", "cranky", "sour", "crabby", "surly", "grump"] },
+      "description": "Arms crossed at rest, heavy steps with little arm swing; sighs and tilts the head."
+    },
+    "proud": {
+      "aliases": { "es": ["orgulloso", "orgullosa", "creído", "creída", "presumido", "presumida", "vanidoso", "vanidosa", "arrogante"], "en": ["vain", "cocky", "haughty", "boastful", "arrogant", "show off"] },
+      "description": "Chest out, chin up, hands on the hips at rest; walks with a wide arm swing."
+    },
+    "clumsy": {
+      "aliases": { "es": ["torpe", "despistado", "despistada", "distraído", "distraída", "patoso", "patosa", "atolondrado", "atolondrada"], "en": ["awkward", "goofy", "scatterbrained", "bumbling", "absent minded"] },
+      "description": "Arms a little open and uneven; wobbles off balance now and then; one leg lifts higher than the other."
+    }
+  },
+
+  "shots": {
+    "wide": {
+      "aliases": { "es": ["plano general", "plano abierto", "general", "toma abierta"], "en": ["wide shot", "long shot", "full shot", "establishing shot"] },
+      "scale": 1,
+      "description": "The whole stage. The camera always returns here at the end of a scene."
+    },
+    "medium": {
+      "aliases": { "es": ["plano medio", "plano americano", "plano de conversación"], "en": ["medium shot", "mid shot", "two shot"] },
+      "scale": 1.3,
+      "description": "Closer on the characters of the beat, for example the speaker and who they talk to."
+    },
+    "close": {
+      "aliases": { "es": ["primer plano", "plano corto", "de cerca", "acercamiento"], "en": ["close up", "closeup", "close shot", "zoom in"] },
+      "scale": 1.75,
+      "description": "A close-up on the character of the beat, for a reaction or an emotional moment."
+    }
+  },
+
   "emotions": {
     "happy": {
       "aliases": { "es": ["alegre", "feliz", "contento", "contenta", "emocionado", "emocionada", "entusiasmado"], "en": ["glad", "joyful", "cheerful", "excited"] },
-      "levels": { "1": { "face": "smile", "effects": [] }, "2": { "face": "grin", "effects": ["bounce"] }, "3": { "face": "grin", "effects": ["bounce", "sparkles"] } }
+      "levels": { "1": { "face": "smile", "effects": [] }, "2": { "face": "grin", "effects": [] }, "3": { "face": "grin", "effects": ["bounce", "sparkles"] } }
     },
     "sad": {
       "aliases": { "es": ["triste", "deprimido", "deprimida", "desanimado", "desanimada", "decepcionado"], "en": ["unhappy", "down", "disappointed", "gloomy"] },
@@ -743,19 +811,31 @@
     },
     "angry": {
       "aliases": { "es": ["enojado", "enojada", "enfadado", "bravo", "brava", "furioso", "molesto", "rabioso"], "en": ["mad", "furious", "annoyed", "grumpy", "cross"] },
-      "levels": { "1": { "face": "annoyed", "effects": [] }, "2": { "face": "furious", "effects": ["red_face", "shake"] }, "3": { "face": "furious", "effects": ["red_face", "shake", "steam"] } }
+      "levels": { "1": { "face": "annoyed", "effects": [] }, "2": { "face": "furious", "effects": [] }, "3": { "face": "furious", "effects": ["red_face", "shake", "steam"] } }
     },
     "surprised": {
       "aliases": { "es": ["sorprendido", "sorprendida", "asombrado", "impresionado", "boquiabierto", "sorpresa"], "en": ["amazed", "astonished", "shocked", "stunned"] },
-      "levels": { "1": { "face": "wide", "effects": [] }, "2": { "face": "shocked", "effects": ["jump_back", "jaw_drop"] }, "3": { "face": "shocked", "effects": ["jump_back", "jaw_drop", "eyes_pop"] } }
+      "levels": { "1": { "face": "wide", "effects": [] }, "2": { "face": "shocked", "effects": ["jump_back"] }, "3": { "face": "shocked", "effects": ["jump_back", "jaw_drop", "eyes_pop"] } }
     },
     "scared": {
       "aliases": { "es": ["asustado", "asustada", "miedo", "aterrado", "nervioso", "nerviosa", "temeroso"], "en": ["afraid", "frightened", "terrified", "nervous", "fearful"] },
-      "levels": { "1": { "face": "worried", "effects": ["sweat_drops"] }, "2": { "face": "worried", "effects": ["sweat_drops", "tremble"] }, "3": { "face": "terrified", "effects": ["tremble", "sweat_drops", "pale_face", "hair_stand"] } }
+      "levels": { "1": { "face": "worried", "effects": [] }, "2": { "face": "worried", "effects": ["sweat_drops", "tremble"] }, "3": { "face": "terrified", "effects": ["tremble", "sweat_drops", "pale_face", "hair_stand"] } }
     },
     "neutral": {
       "aliases": { "es": ["tranquilo", "tranquila", "normal", "serio", "seria", "calmado"], "en": ["calm", "serious", "plain", "expressionless"] },
       "levels": { "1": { "face": "neutral", "effects": [] }, "2": { "face": "neutral", "effects": [] }, "3": { "face": "neutral", "effects": [] } }
+    },
+    "determined": {
+      "aliases": { "es": ["decidido", "decidida", "determinado", "determinada", "resuelto", "resuelta", "concentrado", "concentrada", "enfocado", "valiente"], "en": ["resolute", "focused", "brave", "firm", "driven"] },
+      "levels": { "1": { "face": "focused", "effects": [] }, "2": { "face": "focused", "effects": [] }, "3": { "face": "fierce", "effects": [] } }
+    },
+    "tender": {
+      "aliases": { "es": ["tierno", "tierna", "cariñoso", "cariñosa", "enamorado", "enamorada", "conmovido", "conmovida", "afectuoso"], "en": ["loving", "affectionate", "fond", "touched", "caring", "in love", "smitten"] },
+      "levels": { "1": { "face": "soft", "effects": [] }, "2": { "face": "soft", "effects": ["blush"] }, "3": { "face": "adoring", "effects": ["blush"] } }
+    },
+    "embarrassed": {
+      "aliases": { "es": ["avergonzado", "avergonzada", "apenado", "apenada", "sonrojado", "sonrojada", "abochornado", "tímido", "tímida"], "en": ["ashamed", "sheepish", "flustered", "blushing", "bashful"] },
+      "levels": { "1": { "face": "sheepish", "effects": ["blush"] }, "2": { "face": "sheepish", "effects": ["blush", "sweat_drops"] }, "3": { "face": "mortified", "effects": ["blush", "sweat_drops"] } }
     }
   },
 
@@ -770,25 +850,32 @@
     "wide":      { "description": "Round wide eyes, small round mouth." },
     "shocked":   { "description": "Tiny pupils in huge eyes, mouth open in a tall oval." },
     "worried":   { "description": "Brows tilted up, eyes darting, wavy mouth." },
-    "terrified": { "description": "Huge eyes, pinpoint pupils, wavy open mouth with chattering teeth." }
+    "terrified": { "description": "Huge eyes, pinpoint pupils, wavy open mouth with chattering teeth." },
+    "focused":   { "description": "Steady, slightly narrowed eyes, low straight brows, mouth set in a firm line." },
+    "fierce":    { "description": "Narrowed eyes with a hard glint, brows drawn down, a set jaw with a determined half-grin." },
+    "soft":      { "description": "Relaxed half-closed eyes, gently raised brows, small warm smile." },
+    "adoring":   { "description": "Big shining eyes with large highlights, raised brows, open soft smile." },
+    "sheepish":  { "description": "Eyes glancing aside, brows tilted up, small crooked smile." },
+    "mortified": { "description": "Eyes squeezed shut, brows tilted up, mouth a tight wobbly line." }
   },
 
   "effects": {
-    "bounce":       { "phase": "loop",  "description": "Whole body hops in place in a short squash-and-stretch rhythm." },
-    "sparkles":     { "phase": "burst", "seconds": 0.8, "description": "Four-point star sparkles pop around the head and fade." },
-    "droop":        { "phase": "loop",  "description": "Shoulders and head sag; arms hang lower; slower idle." },
-    "tears":        { "phase": "loop",  "description": "Single drops fall from the eyes now and then." },
-    "tear_streams": { "phase": "loop",  "description": "Two exaggerated arcs of tears gush sideways from the eyes." },
-    "red_face":     { "phase": "loop",  "description": "Head tones swap to a red ramp that rises from the chin." },
-    "shake":        { "phase": "loop",  "description": "Fists clenched, body vibrates a few pixels side to side." },
-    "steam":        { "phase": "loop",  "description": "Puffs of steam shoot from the top of the head in bursts." },
-    "jump_back":    { "phase": "burst", "seconds": 0.5, "description": "Quick hop backwards with arms thrown up (a take)." },
-    "jaw_drop":     { "phase": "burst", "seconds": 0.9, "description": "Jaw drops far below the head; at intensity 3 it reaches the ground, then snaps back." },
-    "eyes_pop":     { "phase": "burst", "seconds": 0.7, "description": "Eyes shoot forward out of the head on short stalks and spring back." },
-    "sweat_drops":  { "phase": "loop",  "description": "Sweat drops fly off the head in small arcs." },
-    "tremble":      { "phase": "loop",  "description": "Knees knock and the whole body jitters." },
-    "pale_face":    { "phase": "loop",  "description": "Head tones swap to a pale blue-white ramp." },
-    "hair_stand":   { "phase": "burst", "seconds": 0.8, "description": "Hair (or fur) shoots straight up and slowly settles." }
+    "bounce":       { "phase": "loop",  "register": "cartoon", "description": "Whole body hops in place in a short squash-and-stretch rhythm." },
+    "sparkles":     { "phase": "burst", "register": "cartoon", "seconds": 0.8, "description": "Four-point star sparkles pop around the head and fade." },
+    "droop":        { "phase": "loop",  "register": "natural", "description": "Shoulders and head sag; arms hang lower; slower idle." },
+    "tears":        { "phase": "loop",  "register": "natural", "description": "Single drops fall from the eyes now and then." },
+    "tear_streams": { "phase": "loop",  "register": "cartoon", "description": "Two exaggerated arcs of tears gush sideways from the eyes." },
+    "red_face":     { "phase": "loop",  "register": "cartoon", "description": "Head tones swap to a red ramp that rises from the chin." },
+    "shake":        { "phase": "loop",  "register": "cartoon", "description": "Fists clenched, body vibrates a few pixels side to side." },
+    "steam":        { "phase": "loop",  "register": "cartoon", "description": "Puffs of steam shoot from the top of the head in bursts." },
+    "jump_back":    { "phase": "burst", "register": "cartoon", "seconds": 0.5, "description": "Quick hop backwards with arms thrown up (a take)." },
+    "jaw_drop":     { "phase": "burst", "register": "cartoon", "seconds": 0.9, "description": "Jaw drops far below the head; at intensity 3 it reaches the ground, then snaps back." },
+    "eyes_pop":     { "phase": "burst", "register": "cartoon", "seconds": 0.7, "description": "Eyes shoot forward out of the head on short stalks and spring back." },
+    "sweat_drops":  { "phase": "loop",  "register": "natural", "description": "Sweat drops fly off the head in small arcs." },
+    "tremble":      { "phase": "loop",  "register": "natural", "description": "Knees knock and the whole body jitters." },
+    "pale_face":    { "phase": "loop",  "register": "cartoon", "description": "Head tones swap to a pale blue-white ramp." },
+    "hair_stand":   { "phase": "burst", "register": "cartoon", "seconds": 0.8, "description": "Hair (or fur) shoots straight up and slowly settles." },
+    "blush":        { "phase": "loop",  "register": "natural", "description": "Two soft pink ovals glow on the cheeks." }
   },
 
   "approximations": [
@@ -807,10 +894,8 @@
     { "category": "action", "es": ["llorar", "sollozar"], "en": ["cry", "sob"], "to": { "reaction": true, "emotion": "sad", "intensity": 3 }, "note": "Crying is a reaction beat with sad intensity 3." },
     { "category": "action", "es": ["mirar", "observar", "ver", "esperar", "quedarse quieto", "asentir"], "en": ["look", "watch", "stare", "wait", "stand still", "nod"], "to": { "reaction": true }, "note": "Use a reaction beat (no action) with a target to look at." },
     { "category": "action", "es": ["empujar"], "en": ["push", "shove"], "to": { "action": "point", "variant": "accuse" }, "note": "There is no push; an accusing point is the closest." },
-    { "category": "emotion", "es": ["enamorado", "enamorada"], "en": ["in love", "smitten"], "to": { "emotion": "happy", "intensity": 2 }, "note": "Shown as happy." },
     { "category": "emotion", "es": ["cansado", "cansada", "aburrido", "aburrida"], "en": ["tired", "bored", "sleepy"], "to": { "emotion": "sad", "intensity": 1 }, "note": "Shown as a mild sad droop." },
-    { "category": "emotion", "es": ["avergonzado", "avergonzada", "tímido", "tímida"], "en": ["embarrassed", "shy", "ashamed"], "to": { "emotion": "scared", "intensity": 1 }, "note": "Shown as mildly scared (sweat drop)." },
-    { "category": "emotion", "es": ["orgulloso", "orgullosa", "confiado", "confiada"], "en": ["proud", "confident", "smug"], "to": { "emotion": "happy", "intensity": 2 }, "note": "Pair it with walk variant strut." },
+    { "category": "emotion", "es": ["orgulloso", "orgullosa", "confiado", "confiada"], "en": ["proud", "confident", "smug"], "to": { "emotion": "happy", "intensity": 2 }, "note": "As a moment, shown as happy; as a way of being, set temperament proud." },
     { "category": "emotion", "es": ["confundido", "confundida", "dudoso"], "en": ["confused", "puzzled"], "to": { "emotion": "surprised", "intensity": 1 }, "note": "Pair it with a think beat." },
     { "category": "kind", "es": ["adolescente", "joven", "muchacho grande"], "en": ["teen", "teenager", "youth"], "to": { "kind": "boy", "look": { "height": "tall" } }, "note": "Use girl with height tall for a teenage girl." },
     { "category": "kind", "es": ["bebé", "bebe", "niño pequeño"], "en": ["baby", "toddler"], "to": { "kind": "boy", "look": { "height": "short" } }, "note": "Use girl with height short for a baby girl." },
@@ -829,6 +914,13 @@
     { "category": "light", "es": ["nublado", "lluvia", "tormenta", "nieve", "neblina"], "en": ["cloudy", "rain", "storm", "snow", "fog"], "to": { "light": "day" }, "note": "There is no weather; use day and add cloud pieces." },
     { "category": "item", "es": ["juguete", "muñeco", "peluche"], "en": ["toy", "doll", "teddy bear"], "to": { "item": "ball" }, "note": "Toys are drawn as a ball." },
     { "category": "item", "es": ["comida", "sándwich", "galleta", "pan", "dulce"], "en": ["food", "sandwich", "cookie", "bread", "candy"], "to": { "item": "apple" }, "note": "Food is drawn as an apple." },
+    { "category": "tone", "es": ["terror", "de terror", "suspenso", "de miedo"], "en": ["horror", "scary", "thriller", "suspense"], "to": { "tone": "drama" }, "note": "TCIA stays family friendly: no horror. drama keeps the tension without scares; tell the user." },
+    { "category": "tone", "es": ["amor", "historia de amor", "de amor"], "en": ["love story", "romance", "love"], "to": { "tone": "tender" }, "note": "A love story is told in the tender tone, family friendly." },
+    { "category": "temperament", "es": ["curioso", "curiosa", "juguetón", "juguetona"], "en": ["curious", "playful"], "to": { "temperament": "energetic" }, "note": "Curiosity and play show as quick looks and lively gestures." },
+    { "category": "temperament", "es": ["perezoso", "perezosa", "dormilón", "dormilona"], "en": ["lazy", "sleepy"], "to": { "temperament": "calm" }, "note": "Slow and unhurried; pair it with sad intensity 1 for a sleepy moment." },
+    { "category": "temperament", "es": ["valiente", "heroico", "heroica"], "en": ["brave", "heroic", "fearless"], "to": { "temperament": "energetic" }, "note": "Bold and lively; use the emotion determined at the key beats." },
+    { "category": "shot", "es": ["zoom", "acercar la cámara"], "en": ["push in", "zoom in on"], "to": { "shot": "close" }, "note": "There is no free zoom; a close shot moves the camera in." },
+    { "category": "shot", "es": ["paneo", "panorámica", "seguir con la cámara"], "en": ["pan", "panning", "tracking shot"], "to": { "shot": "wide" }, "note": "The camera moves on its own; ask for wide, medium or close per beat." },
     { "category": "item", "es": ["dinero", "billete", "moneda", "tarjeta", "foto", "boleto"], "en": ["money", "bill", "coin", "card", "photo", "ticket"], "to": { "item": "letter" }, "note": "Flat paper objects are drawn as a letter." }
   ]
 }

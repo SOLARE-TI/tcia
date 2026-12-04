@@ -2,7 +2,7 @@
 
 `validate.mjs --json` returns `{ ok, file, errors, warnings, stats }`. Each error has `code`, `path` (a JSON Pointer into the script, e.g. `/scenes/0/beats/2/to`), `message`, `suggestion` (an id, or null) and `approximation` (`{ to, note }`, or null). Fix the script at `path`; when `suggestion` is set it is usually the fix. Exit codes: 0 valid, 1 invalid, 2 usage or Node.
 
-The checks run in phases: if the JSON or the schema is wrong, only those errors are reported; fix them and run again to see the rest.
+The checks run in phases: if the JSON, the format or the schema is wrong, only those errors are reported; fix them and run again to see the rest.
 
 ## Input and shape
 
@@ -11,8 +11,8 @@ The checks run in phases: if the JSON or the schema is wrong, only those errors 
 | `E_USAGE` | Wrong arguments or the file cannot be read. | Pass one existing file: `validate.mjs <file> --json`. |
 | `E_NODE_VERSION` | Node.js older than 22. | Tell the user to install Node.js 22 or newer and stop. |
 | `E_JSON` | The file is not valid JSON. | Fix the syntax at the position in the message (trailing commas, missing quotes). |
-| `E_FORMAT` | The root is not an object or `tcia` is not `1`. | Set `"tcia": 1`. |
-| `E_SCHEMA` | A field is missing, unknown, of the wrong type, out of range or with the wrong format. | Follow the message. Unknown fields often have a `suggestion` (a typo). Catalog ids are lowercase ASCII ids: an alias with accents, spaces or capitals (`dragón`, `pick up`, `Caminar`) fails here, and the message adds the closest id or approximation; write that id. |
+| `E_FORMAT` | The root is not an object or `tcia` is not `1` or `2` (`Unsupported format: "tcia" must be 1 or 2 (found <value>).`). Or a format 1 script uses something that only format 2 has: `meta.tone`, a character's `temperament`, a beat's `shot`, or the emotions `determined`, `tender` and `embarrassed` (`"tone" needs "tcia": 2.`, `"temperament" needs "tcia": 2.`, `"shot" needs "tcia": 2.`, `Emotion "<id>" needs "tcia": 2.`; one error at each use). | Write `"tcia": 2`: every new script is format 2. Only remove the new fields if the user must keep a format 1 script. |
+| `E_SCHEMA` | A field is missing, unknown, of the wrong type, out of range or with the wrong format. | Follow the message. Unknown fields often have a `suggestion` (a typo). Catalog ids are lowercase ASCII ids: an alias with accents, spaces or capitals (`dragón`, `pick up`, `Caminar`, `primer plano`) fails here, and the message adds the closest id or approximation; write that id. |
 | `E_COUNT_SCENES` | Fewer than 2 or more than 12 main scenes. | Main scenes come from the user: ask them. Never add or remove main scenes. |
 | `E_COUNT_DECISIONS` | Not 2 or 3 decisions. | Add or remove decisions. |
 | `E_COUNT_OPTIONS` | A decision without 2 or 3 options. | Add or remove options. |
@@ -25,7 +25,7 @@ The checks run in phases: if the JSON or the schema is wrong, only those errors 
 | `E_DUPLICATE_ID` | An id is used twice (characters, sets, all scenes together, decisions, options of a decision, endings, variables, items of a scene, cast members of a scene). | Rename the second one (the message says where the first is). |
 | `E_ID_CLASH` | A character id equals a position id (e.g. `center`). | Rename the character. |
 | `E_REF` | A reference points to nothing: a set, cast member, item, scene, variable, decision or option. | Use one of the known ids in the message; `suggestion` is the closest. |
-| `E_CATALOG` | A value is not in the catalog. | Use `suggestion` (an alias or a typo), or apply `approximation.to` and record it in `notes.approximations`. For a fantasy being, propose a real one to the user. |
+| `E_CATALOG` | A value is not in the catalog, including `meta.tone`, `temperament` and `shot` (`tierno` -> `tender`, `timido` -> `shy`, `terror` -> approximation `{"tone": "drama"}`). | Use `suggestion` (an alias or a typo), or apply `approximation.to` and record it in `notes.approximations`. For a fantasy being, propose a real one to the user; for a horror tone, use `drama` and tell the user. |
 | `E_LOOK_KEY` | A `look` attribute the kind does not have (e.g. `hair` on a dog). | Remove it or use one of the listed attributes. |
 | `E_PIECE` | A piece in a layer it does not allow, a variant on a piece without variants, a color on a piece that cannot be colored, or a piece off stage. | Follow the message: change the layer, drop the variant or color, or move the piece on stage. |
 | `E_LIGHT_BASE` | `indoor` light in a set that is not a `room` (directly or through `meta.light`). | Use `day`, `sunset` or `dusk`, or a `room` set. |
@@ -46,7 +46,7 @@ The checks run in phases: if the JSON or the schema is wrong, only those errors 
 | Code | Cause | Fix |
 |---|---|---|
 | `E_BEAT_EMPTY` | A beat with neither `action` nor `emotion`. | Add an action, or an emotion for a reaction beat. |
-| `E_REACTION` | A reaction beat (no action) with `variant`, `to`, `item`, `height` or `say`. | Remove that field, or add an action (a line needs `talk` or `think`). |
+| `E_REACTION` | A reaction beat (no action) with `variant`, `to`, `item`, `height` or `say`. It only accepts `emotion`, `intensity`, `target`, `duration`, `together` and `shot`. | Remove that field, or add an action (a line needs `talk` or `think`). |
 | `E_PARAM` | A required parameter is missing (`walk` without `to`, `talk` without `say`, `jump.cartwheel` without `to`) or a forbidden one is present (`wave` with `height`, `point.up` with `target`). | Add or remove the parameter named in the message. |
 | `E_DURATION` | `duration` outside the action's range (or 0.6-4 s for a reaction). | Use a value inside the range, or drop `duration`. |
 | `E_TARGET` | The target is a position where only a character is allowed, or the actor targets itself. | Target another character. |
@@ -62,6 +62,7 @@ The checks run in phases: if the JSON or the schema is wrong, only those errors 
 | `E_ITEM` | An item with both or neither of `at` and `held_by`; an item on the ground off stage; picking up while holding something; the item is not at the actor's position; giving with empty hands; giving to someone whose hands are full. | Follow the message; remember each character holds one item at most. |
 | `E_POSTURE` | `sit` while sitting; giving to someone lying; hugging someone who is not standing. | Insert a move (which stands the character up) or change the order. |
 | `E_TOGETHER` | The first beat of a scene is `together`; a character in two beats of one group; two balloons in one group. | Remove `together` or move one of the beats to its own group. |
+| `E_SHOT` | Two beats of one group choose a `shot` (`only one beat per group may choose the shot`). The shot frames the whole group. | Keep `shot` on one beat of the group, or drop it and let the camera choose. |
 
 ## Story flow
 

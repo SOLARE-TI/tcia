@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { prepare, sampleScene, TITLE_SCENE } from '../../engine/src/core.mjs';
 import { buildSceneView, rigUpdate } from '../../engine/src/draw/scene.mjs';
 import { BLEND_MS, MAX_JOINT_STEP_PX, MAX_FOOT_SLIP, SPIKE_RATIO, SPIKE_MIN_PX, MAX_REST_KNEE_DEG, TURN_HOP_S, buildPoseTable } from '../../engine/src/pose.mjs';
-import { FACET_CONTRAST, walkTree, parseTransform, mApply } from '../../engine/src/draw/svg.mjs';
+import { CEL_SHADE, CEL_WIDTH, walkTree, parseTransform, mApply } from '../../engine/src/draw/svg.mjs';
 import { MAX_BODY_OVERLAP, MAX_TAIL_PX } from '../../engine/src/draw/balloon.mjs';
 import { registry } from '../../engine/src/registry.mjs';
 import { loadCatalog, allScripts } from './helpers/load.mjs';
@@ -18,7 +18,20 @@ const B = BLEND_MS / 1000;
 // the contract example and the five examples (A76 says «todos los caminos» of those)
 const SCRIPTS = allScripts().filter((s) => !s.name.startsWith('fixtures/'));
 // one character of each kind crossing the stage with every walk and run variant (A77: all variants, 3 rigs)
-const GAITS = ['boy', 'girl', 'dog', 'cat', 'bird'].map((k) => ({ name: 'gaits/' + k, script: gaitScript(k) }));
+const GAITS = ['boy', 'girl', 'dog', 'cat', 'bird'].map((k) => ({ name: 'gaits/' + k, script: gaitScript(k) }))
+  // (0.2: the step changes with the temperament and the emotion inside the gait, and the tone changes the
+  // squash: the same feet rules hold, A77 and A78; format 2 scripts built here)
+  .concat([['girl', 'clumsy', 'drama'], ['man', 'shy', 'tender'], ['old_woman', 'proud', 'adventure'], ['boy', 'grumpy', 'comedy'],
+    ['dog', 'shy', 'drama'], ['cat', 'energetic', 'comedy'], ['bird', 'clumsy', 'tender']].map(([k, tp, tone]) => {
+    const sc = gaitScript(k);
+    sc.tcia = 2;
+    sc.meta.tone = tone;
+    sc.meta.slug += '-' + tp;
+    sc.characters[0].temperament = tp;
+    // (and a sad walk: shorter, lower steps)
+    sc.scenes[0].beats.push({ actor: 'x', action: 'walk', to: 'right', emotion: 'sad', intensity: 3 }, { actor: 'x', action: 'walk', to: 'left', emotion: 'determined', intensity: 2 });
+    return { name: 'gaits/' + k + '-' + tp + '-' + tone, script: sc };
+  }));
 
 // the drawn balloon of this instant as two moving points: where its tail leaves it, and the tail's tip
 function balloonPoints(view, f, upd) {
@@ -153,7 +166,7 @@ function scan() {
 }
 
 test('the constants of the annexes (A67, A74–A78), printed for §9', (t) => {
-  t.diagnostic('FACET_CONTRAST = ' + FACET_CONTRAST + ' (0..1; engine/src/draw/svg.mjs)');
+  t.diagnostic('CEL_SHADE = ' + CEL_SHADE + ', CEL_WIDTH = ' + CEL_WIDTH + ' (engine/src/draw/svg.mjs)');
   t.diagnostic('BLEND_MS = ' + BLEND_MS + ' ms (engine/src/pose.mjs)');
   t.diagnostic('MAX_JOINT_STEP_PX = ' + MAX_JOINT_STEP_PX + ' viewBox px between frames at 60 fps (engine/src/pose.mjs)');
   t.diagnostic('MAX_FOOT_SLIP = ' + MAX_FOOT_SLIP + ' viewBox px per second (engine/src/pose.mjs)');
@@ -162,7 +175,7 @@ test('the constants of the annexes (A67, A74–A78), printed for §9', (t) => {
   t.diagnostic('MAX_TAIL_PX = ' + MAX_TAIL_PX + ' px (engine/src/draw/balloon.mjs)');
   t.diagnostic('MAX_REST_KNEE_DEG = ' + MAX_REST_KNEE_DEG + ' degrees between thigh and shin (engine/src/pose.mjs)');
   assert.ok(MAX_REST_KNEE_DEG > 0 && MAX_REST_KNEE_DEG < 45);
-  assert.ok(FACET_CONTRAST >= 0 && FACET_CONTRAST <= 1);
+  assert.ok(CEL_SHADE >= 0 && CEL_SHADE <= 1);
   assert.ok(BLEND_MS >= 150 && BLEND_MS <= 250);
   assert.ok(MAX_JOINT_STEP_PX > 0 && MAX_FOOT_SLIP > 0 && MAX_BODY_OVERLAP > 0 && MAX_BODY_OVERLAP < 1);
 });

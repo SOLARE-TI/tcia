@@ -1,6 +1,8 @@
 // The joints each skeleton declares (A72, A73): where a limb meets the part it carries, and where its
-// root sits inside the body. Checked on the drawing data, with the numbers exactly as the SVG writes them.
+// root sits inside the body. Checked on the drawing data, with the numbers exactly as the SVG writes them:
+// each limb's outline carries its bones (data-bones), the points the rig placed the joints at.
 import { parseTransform, mMul, mApply } from '../../../engine/src/draw/svg.mjs';
+import { flattenD } from './svgcheck.mjs';
 
 // [limb, keyed group translated to the limb's last point]
 const ENDS = {
@@ -33,6 +35,12 @@ function translateOf(tf) {
   return m ? m[1] + ',' + m[2] : null;
 }
 
+// the outline points of a silhouette (a path's subpaths, or a polygon's points)
+function outlines(c) {
+  if (c.tag === 'path') return flattenD(c.attrs.d, 6);
+  return [pairs(c.attrs.points).map((p) => p.split(',').map(Number))];
+}
+
 // polygons of the silhouette of a part, in the frame of `ver` (the character's drawing for one facing)
 function silhouette(ver, upd, partName) {
   let found = null;
@@ -44,9 +52,9 @@ function silhouette(ver, upd, partName) {
     if (n.tag === 'g' && n.attrs['data-part'] === partName) {
       const polys = [];
       for (const c of n.children) {
-        if (c && c.tag === 'polygon' && c.silhouette) {
+        if (c && (c.tag === 'polygon' || c.tag === 'path') && c.silhouette) {
           const ctf = c.attrs.transform ? mMul(m, parseTransform(c.attrs.transform)) : m;
-          polys.push(pairs(c.attrs.points).map((p) => mApply(ctf, p.split(',').map(Number))));
+          for (const o of outlines(c)) polys.push(o.map((p) => mApply(ctf, p)));
         }
       }
       found = polys;
@@ -81,7 +89,12 @@ export function jointProblems(rig, ver, pre, upd, where) {
     get = (k) => idx.get(k);
     upd = {};
   }
-  const pts = (limb) => { const u = get(pre + limb + ':ink'); return u && u.points ? pairs(u.points) : null; };
+  const pts = (limb) => {
+    const u = get(pre + limb + ':ink');
+    if (!u) return null;
+    const b = u['data-bones'] !== undefined ? u['data-bones'] : u.points;
+    return b ? pairs(b) : null;
+  };
   const hidden = (k) => { const u = get(pre + k + ':ink') || get(pre + k); return u && u.display === 'none'; };
   for (const [limb, grp] of ENDS[rig]) {
     if (hidden(limb)) continue;

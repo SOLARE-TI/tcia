@@ -7,10 +7,17 @@ export function countPlaceholders(engineHtml) {
   return engineHtml.split(PLACEHOLDER).length - 1;
 }
 
-// Value of <meta name="tcia-format" content="N">, or null.
+// Value of <meta name="tcia-format" content="...">, or null.
 export function engineFormat(engineHtml) {
   const m = /<meta\s+name="tcia-format"\s+content="([^"]*)"\s*\/?>/i.exec(engineHtml);
   return m ? m[1] : null;
+}
+
+// Script formats the engine reads: the space-separated list of its
+// tcia-format meta (content="1 2" -> ['1', '2']), or [] without the meta.
+export function engineFormats(engineHtml) {
+  const value = engineFormat(engineHtml);
+  return value === null ? [] : value.trim().split(/\s+/).filter(Boolean);
 }
 
 // Script JSON that is safe inside <script type="application/json">: compact,

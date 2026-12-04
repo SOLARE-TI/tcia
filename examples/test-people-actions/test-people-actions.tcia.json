@@ -1,10 +1,11 @@
 {
-  "tcia": 1,
+  "tcia": 2,
   "meta": {
     "title": "La feria del barrio",
     "slug": "test-people-actions",
     "lang": "es",
-    "light": "day"
+    "light": "day",
+    "tone": "comedy"
   },
   "state": [
     { "var": "aplausos", "initial": 0 }
@@ -14,6 +15,7 @@
       "id": "anselmo",
       "name": "Don Anselmo",
       "kind": "man",
+      "temperament": "grumpy",
       "look": {
         "height": "tall", "build": "broad", "skin": "deep", "head": "trapezoid", "hair": "bald", "hair_color": "black",
         "outfit": "suit", "top_color": "gray", "bottom_color": "black", "accessory": "bow_tie", "accessory_color": "red"
@@ -23,6 +25,7 @@
       "id": "rocio",
       "name": "Rocío",
       "kind": "woman",
+      "temperament": "clumsy",
       "look": {
         "height": "medium", "build": "slim", "skin": "light", "head": "oval", "hair": "long", "hair_color": "auburn",
         "outfit": "dress", "top_color": "purple", "accessory": "sunglasses", "accessory_color": "black"
@@ -32,6 +35,7 @@
       "id": "iker",
       "name": "Iker",
       "kind": "boy",
+      "temperament": "energetic",
       "look": {
         "height": "short", "build": "average", "skin": "medium", "head": "circle", "hair": "spiky", "hair_color": "blonde",
         "outfit": "tee_shorts", "top_color": "orange", "bottom_color": "blue", "accessory": "cap", "accessory_color": "green"
@@ -41,6 +45,7 @@
       "id": "noa",
       "name": "Noa",
       "kind": "girl",
+      "temperament": "proud",
       "look": {
         "height": "tall", "build": "slim", "skin": "brown", "head": "triangle_down", "hair": "braids", "hair_color": "dark_brown",
         "outfit": "overalls", "top_color": "yellow", "bottom_color": "blue", "accessory": "backpack", "accessory_color": "pink"
@@ -50,6 +55,7 @@
       "id": "celso",
       "name": "Don Celso",
       "kind": "old_man",
+      "temperament": "calm",
       "look": {
         "height": "short", "build": "broad", "skin": "pale", "head": "square", "hair": "buzz", "hair_color": "gray",
         "outfit": "sweater_pants", "top_color": "brown", "bottom_color": "gray", "accessory": "cane", "accessory_color": "brown"
@@ -59,6 +65,7 @@
       "id": "brigida",
       "name": "Doña Brígida",
       "kind": "old_woman",
+      "temperament": "shy",
       "look": {
         "height": "medium", "build": "average", "skin": "tan", "head": "tall_rect", "hair": "bun", "hair_color": "white",
         "outfit": "skirt_top", "top_color": "teal", "bottom_color": "navy", "accessory": "glasses", "accessory_color": "white"
@@ -82,16 +89,17 @@
       "beats": [
         { "actor": "iker", "action": "walk", "to": "center_left", "emotion": "happy", "intensity": 1 },
         { "actor": "noa", "action": "walk", "variant": "sneak", "to": "right", "together": true },
-        { "actor": "anselmo", "action": "walk", "variant": "strut", "to": "far_left", "emotion": "happy" },
+        { "actor": "anselmo", "action": "walk", "variant": "strut", "to": "far_left", "emotion": "determined", "intensity": 1 },
         { "actor": "iker", "action": "walk", "variant": "stomp", "to": "center", "emotion": "angry", "intensity": 1 },
-        { "actor": "noa", "action": "run", "to": "far_right" },
+        { "actor": "noa", "action": "run", "to": "far_right", "emotion": "determined", "intensity": 3 },
         { "actor": "iker", "action": "run", "variant": "dash", "to": "left", "emotion": "surprised", "intensity": 1 },
         { "actor": "anselmo", "action": "run", "variant": "panic", "to": "center_right", "emotion": "scared", "intensity": 2 },
         { "actor": "noa", "target": "anselmo", "emotion": "surprised", "intensity": 2 },
         { "actor": "iker", "action": "talk", "target": "anselmo", "say": "¡Don Anselmo, qué carrera!" },
         { "actor": "anselmo", "action": "talk", "variant": "shout", "say": "¡Una abeja!", "emotion": "scared", "intensity": 3 },
         { "actor": "noa", "action": "talk", "variant": "whisper", "target": "iker", "say": "Es una mosca." },
-        { "actor": "iker", "target": "noa", "emotion": "happy", "intensity": 3, "together": true }
+        { "actor": "iker", "target": "noa", "emotion": "happy", "intensity": 3, "together": true },
+        { "actor": "anselmo", "target": "noa", "emotion": "embarrassed", "intensity": 3, "shot": "close" }
       ]
     },
     {
@@ -106,7 +114,7 @@
         { "actor": "iker", "action": "jump", "height": "low", "emotion": "happy", "intensity": 2 },
         { "actor": "noa", "action": "jump", "variant": "flip", "height": "high", "emotion": "happy", "intensity": 3, "say": "¡Mira esto!" },
         { "actor": "rocio", "action": "jump", "variant": "backflip" },
-        { "actor": "iker", "action": "jump", "variant": "spin", "to": "center", "height": "high" },
+        { "actor": "iker", "action": "jump", "variant": "spin", "to": "center", "height": "high", "emotion": "determined", "intensity": 2 },
         { "actor": "noa", "action": "jump", "variant": "cartwheel", "to": "right", "emotion": "happy", "intensity": 1 },
         { "actor": "rocio", "action": "jump", "variant": "split", "to": "left" },
         { "actor": "rocio", "action": "fall", "variant": "trip", "emotion": "sad", "intensity": 2 },
@@ -133,7 +141,7 @@
       "beats": [
         { "actor": "celso", "action": "sit", "emotion": "happy", "intensity": 1 },
         { "actor": "iker", "action": "give", "target": "brigida", "emotion": "happy", "intensity": 2 },
-        { "actor": "brigida", "action": "think", "say": "¿Una carta para mí?", "emotion": "surprised", "intensity": 1 },
+        { "actor": "brigida", "action": "think", "say": "¿Una carta para mí?", "emotion": "embarrassed", "intensity": 1 },
         { "actor": "celso", "action": "give", "variant": "toss", "target": "iker", "say": "¡Y un libro!" },
         { "actor": "brigida", "action": "sit", "variant": "flop", "emotion": "surprised", "intensity": 3 },
         { "actor": "celso", "action": "think", "variant": "idea", "say": "¡Ya sé qué regalarle!" },
@@ -158,13 +166,13 @@
       ],
       "beats": [
         { "actor": "noa", "action": "pick_up", "item": "llave" },
-        { "actor": "anselmo", "action": "point", "target": "noa", "say": "¡Esa es mi llave!", "emotion": "angry", "intensity": 2 },
+        { "actor": "anselmo", "action": "point", "target": "noa", "say": "¡Esa es mi llave!", "emotion": "angry", "intensity": 2, "shot": "medium" },
         { "actor": "noa", "action": "point", "variant": "accuse", "target": "anselmo", "say": "¡Estaba en el suelo!", "emotion": "angry", "intensity": 3 },
         { "actor": "rocio", "action": "point", "variant": "up", "say": "¡Miren, un globo!", "emotion": "surprised", "intensity": 2 },
         { "actor": "iker", "action": "pick_up", "variant": "snatch", "item": "mapa" },
         { "actor": "noa", "action": "give", "target": "anselmo", "emotion": "happy" },
-        { "actor": "anselmo", "action": "hug", "variant": "bear", "target": "noa", "emotion": "happy", "intensity": 2 },
-        { "actor": "iker", "action": "hug", "target": "noa" },
+        { "actor": "anselmo", "action": "hug", "variant": "bear", "target": "noa", "emotion": "tender", "intensity": 2 },
+        { "actor": "iker", "action": "hug", "target": "noa", "emotion": "tender", "intensity": 1 },
         { "actor": "rocio", "action": "fall", "variant": "slip", "emotion": "scared", "intensity": 1 },
         { "actor": "rocio", "action": "think", "say": "El globo era una nube.", "emotion": "sad", "intensity": 1 }
       ]
@@ -228,12 +236,13 @@
           ],
           "items": [ { "id": "regalo", "item": "gift", "held_by": "anselmo" } ],
           "beats": [
-            { "actor": "anselmo", "action": "give", "target": "noa", "say": "¡Para la campeona!" },
-            { "actor": "noa", "action": "jump", "variant": "split", "emotion": "happy", "intensity": 3 },
+            { "actor": "anselmo", "action": "give", "target": "noa", "say": "¡Para la campeona!", "emotion": "tender", "intensity": 3 },
+            { "actor": "noa", "action": "jump", "variant": "split", "emotion": "happy", "intensity": 3, "shot": "wide" },
             { "actor": "iker", "action": "jump", "variant": "flip", "together": true },
             { "actor": "rocio", "target": "noa", "emotion": "neutral", "intensity": 2 },
             { "actor": "rocio", "action": "talk", "say": "Yo también sé hacer eso." },
-            { "actor": "rocio", "action": "fall", "variant": "trip", "emotion": "surprised", "intensity": 2 }
+            { "actor": "rocio", "action": "fall", "variant": "trip", "emotion": "surprised", "intensity": 2 },
+            { "actor": "rocio", "target": "noa", "emotion": "embarrassed", "intensity": 2 }
           ]
         }
       ]
@@ -293,6 +302,6 @@
       "Everything beyond the cast list: this is a coverage story for tests",
       "Decisions ganador and cierre; branch scene noa_brilla; three endings"
     ],
-    "comment": "Test story 3 of TCIA 0.1.0: the 6 person kinds, the 12 actions with their 34 variants, the 6 emotions at intensities 1-3, reaction beats, together, the automatic stand-up and the 10 items."
+    "comment": "Test story 3 of TCIA 0.2.0 (format 2, tone comedy): the 6 person kinds with the 6 temperaments, the 12 actions with their 34 variants, the 9 emotions at intensities 1-3, the 3 shots (one on a reaction beat), reaction beats, together, the automatic stand-up and the 10 items."
   }
 }
